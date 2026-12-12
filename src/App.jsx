@@ -1,104 +1,99 @@
-import React, { useState, useEffect } from 'react';
-import { AnimatePresence } from 'framer-motion';
-import { Lock } from 'lucide-react';
-import Hero from './components/Hero';
-import Projects from './components/Projects';
-import TechStack from './components/TechStack';
-import Contact from './components/Contact';
-import Auth from './components/Auth';
-import Window from './components/Window';
-import Taskbar from './components/Taskbar';
-import Tour from './components/Tour';
-import BentoDashboard from './components/BentoDashboard';
+import { createElement, useState } from 'react'
+import { ArrowRight, ArrowUpRight, Code2, Github, Mail, Menu, Moon, Sun, X } from 'lucide-react'
+import { SiJavascript, SiReact, SiNextdotjs, SiNodedotjs, SiNestjs, SiMongodb, SiPostgresql, SiFlutter, SiPython } from 'react-icons/si'
+import mayfordScreenshot from './assets/mayford-about-desktop.png'
+import mayfordTrainingScreenshot from './assets/mayford-training.png'
+import mayfordProgramScreenshot from './assets/mayford-training-program.png'
+import hexaScreenshot from './assets/hexa-assessment.png'
 
-function App() {
-  const [openWindows, setOpenWindows] = useState([]);
-  const [focusedWindow, setFocusedWindow] = useState(null);
-  const [windowSize, setWindowSize] = useState({ w: 1000, h: 800 });
-  const [isAdmin, setIsAdmin] = useState(!!localStorage.getItem('adminToken'));
-
-  useEffect(() => {
-    setWindowSize({ w: window.innerWidth, h: window.innerHeight });
-    
-    // Listen for custom event from Auth component when login changes
-    const handleAuthChange = () => setIsAdmin(!!localStorage.getItem('adminToken'));
-    window.addEventListener('admin-auth-changed', handleAuthChange);
-    return () => window.removeEventListener('admin-auth-changed', handleAuthChange);
-  }, []);
-
-  const windows = {
-    hero: { title: 'sys_info.exe', component: Hero, width: 800, height: 600 },
-    projects: { title: 'deployments.exe', component: Projects, width: 900, height: 600 },
-    stack: { title: 'stack_info.exe', component: TechStack, width: 850, height: 650 },
-    contact: { title: 'connect.exe', component: Contact, width: 700, height: 500 },
-    auth: { title: 'admin_access.exe', component: Auth, width: 600, height: 650 }
-  };
-
-  const handleOpenWindow = (id) => {
-    if (!openWindows.includes(id)) {
-      setOpenWindows([...openWindows, id]);
-    }
-    setFocusedWindow(id);
-  };
-
-  const handleCloseWindow = (id) => {
-    setOpenWindows(openWindows.filter(w => w !== id));
-    if (focusedWindow === id) {
-      setFocusedWindow(openWindows[openWindows.length - 2] || null);
-    }
-  };
-
-  return (
-    <div className="app-container" style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', position: 'relative', overflow: 'hidden', background: '#050505' }}>
-      
-      {/* Bento Dashboard */}
-      <BentoDashboard onOpenWindow={handleOpenWindow} />
-
-      {/* Modals/Windows */}
-      <AnimatePresence>
-        {openWindows.map((id, index) => {
-          const Config = windows[id];
-          const Content = Config.component;
-          
-          let initX = windowSize.w > Config.width ? (windowSize.w - Config.width) / 2 : 20;
-          let initY = windowSize.h > Config.height ? (windowSize.h - Config.height) / 2 : 20;
-
-          return (
-            <Window
-              key={id}
-              id={id}
-              title={Config.title}
-              width={Math.min(Config.width, windowSize.w - 40)}
-              height={Math.min(Config.height, windowSize.h - 100)}
-              isActive={focusedWindow === id}
-              onFocus={() => setFocusedWindow(id)}
-              onClose={() => handleCloseWindow(id)}
-              onMinimize={() => handleCloseWindow(id)}
-              initialPos={{ x: initX + (index * 20), y: initY + (index * 20) }}
-            >
-              <div className="terminal-window-body" style={{ height: '100%', overflowY: 'auto', background: 'var(--term-bg)', padding: '1rem' }}>
-                 {/* This renders the neon styled components exactly as they are now */}
-                 <Content />
-              </div>
-            </Window>
-          );
-        })}
-      </AnimatePresence>
-      
-      {openWindows.length > 0 && (
-         <div style={{ position: 'fixed', bottom: 0, left: 0, width: '100%', zIndex: 9999 }}>
-           <Taskbar 
-              activeWindows={openWindows} 
-              openWindow={handleOpenWindow}
-              focusedWindow={focusedWindow}
-           />
-         </div>
-      )}
-
-      {/* Launch Web Tour */}
-      <Tour />
-    </div>
-  );
+const projects = [
+  { title: 'Dispatch & GPS Platform', type: 'Custom business application', description: 'Live driver location tracking, load and route management, and media sharing for a trucking dispatch team.', stack: ['NestJS', 'Flutter', 'WebSockets', 'Cloudinary'], kind: 'dispatch', status: 'Client project · private' },
+  { title: 'Social Media Platform', type: 'Full-stack web application', description: 'A social network with real-time messaging, media uploads, and secure account access.', stack: ['React', 'NestJS', 'MongoDB', 'WebSockets'], kind: 'social', status: 'Screenshot coming soon' },
+  { title: 'Hexa AI', type: 'Internship frontend assessment', description: 'A frontend assignment completed during my internship on my own GitHub account, with product, careers, privacy, and contact pages.', stack: ['Next.js', 'TypeScript', 'React'], kind: 'hexa', status: 'Live assessment demo', url: 'https://hexa-ai-two.vercel.app/' },
+  { title: 'Mayford Engineering', type: 'Business website', description: 'Responsive About and Case Studies sections, plus Training pages and their content for an industrial consulting website.', stack: ['Responsive UI', 'Content', 'Frontend'], kind: 'mayford', status: 'Live website', url: 'https://www.mayfordeng.com/about' },
+]
+const services = [
+  ['Full-Stack Web Development', 'Complete web products, from the interface to APIs and databases.'],
+  ['E-commerce Development', 'Clear shopping experiences and integrations that help businesses sell online.'],
+  ['Custom Business Applications', 'Dashboards, dispatch tools, and internal systems shaped around how your team works.'],
+  ['Flutter Mobile Apps', 'Cross-platform mobile apps connected to the systems behind your business.'],
+]
+const skills = [
+  ['JavaScript', SiJavascript], ['React', SiReact], ['Next.js', SiNextdotjs],
+  ['Node.js', SiNodedotjs], ['NestJS', SiNestjs], ['MongoDB', SiMongodb],
+  ['PostgreSQL / SQL', SiPostgresql], ['Flutter', SiFlutter], ['Python', SiPython],
+]
+const process = [
+  ['Discovery', 'Understand your goals, users, and requirements.'],
+  ['Planning', 'Shape the solution and agree on the direction.'],
+  ['Build & test', 'Develop, review, and refine the product.'],
+  ['Launch', 'Deliver a working application and a clear handover.'],
+]
+const projectDetails = [
+  { title: 'Dispatch & GPS Platform', problem: 'Dispatchers needed a shared view of driver locations and load status without relying on phone calls.', contribution: 'Built and continue to maintain the backend, real-time data flow, and driver-facing Flutter app. Added Cloudinary image and video sharing.', availability: 'Internal client system; no public demo or source repository.' },
+  { title: 'Social Media Platform', problem: 'A social product needs immediate conversation updates, media sharing, and secure user access.', contribution: 'Built a full-stack application with real-time messaging, media uploads, and JWT authentication.', availability: 'A public demo and repository link have not been provided yet.' },
+  { title: 'Hexa AI', problem: 'The internship assessment called for a polished frontend that explains an AI voice product and supports hiring and enquiries.', contribution: 'Built four feature pages plus Careers, Privacy Policy, and a multi-field Contact page in Next.js and TypeScript using my own GitHub account. This was training and assessment work during my internship.', availability: 'The linked Vercel deployment is my assessment demo, not a claim that I built the company’s production product.' },
+  { title: 'Mayford Engineering', problem: 'An industrial consultancy needed structured pages that make its work and training easier to explore.', contribution: 'Built responsive About and Case Studies sections, and the Training section with its content, learning formats, calendar, and individual program pages.', availability: 'Public About and Training pages are linked here.' },
+]
+const trainingPages = [
+  ['Training overview', '/training'], ['Physical classroom', '/training/physical-classroom'],
+  ['Live virtual', '/training/live-virtual'], ['Online learning', '/training/online-learning'],
+  ['Training calendar', '/training/calendar'],
+  ['Process Safety Management', '/training/programs/process-safety-management-psm'],
+  ['HAZOP training', '/training/programs/hazop-training'],
+  ['Safety Integrity Level', '/training/programs/safety-integrity-level-sil'],
+  ['Quantitative Risk Assessment', '/training/programs/quantitative-risk-assessment-qra'],
+  ['Human Factors Engineering', '/training/programs/human-factors-engineering'],
+]
+function MayfordTrainingWork() {
+  return <div className="training-work"><h4>Training pages and content</h4><p>I built the Training section and its page content, including learning formats, the calendar, and program pages.</p><div className="training-shots"><img src={mayfordTrainingScreenshot} alt="Mayford Training Program page" loading="lazy"/><img src={mayfordProgramScreenshot} alt="Mayford Process Safety Management course page" loading="lazy"/></div><div className="training-links">{trainingPages.map(([title,path]) => <a key={path} href={`https://www.mayfordeng.com${path}`} target="_blank" rel="noreferrer">{title} <ArrowUpRight size={14}/></a>)}</div></div>
 }
-
-export default App;
+function InquiryForm() {
+  const [fields, setFields] = useState({ name: '', email: '', type: '', budget: '', requirements: '' })
+  const set = event => setFields({ ...fields, [event.target.name]: event.target.value })
+  const send = event => {
+    event.preventDefault()
+    const subject = encodeURIComponent(`Project enquiry: ${fields.type || 'New project'}`)
+    const body = encodeURIComponent(`Name: ${fields.name}\nEmail: ${fields.email}\nProject type: ${fields.type}\nBudget: ${fields.budget || 'Not specified'}\n\nRequirements:\n${fields.requirements}`)
+    window.location.href = `mailto:abdulmoid648@gmail.com?subject=${subject}&body=${body}`
+  }
+  return <form className="inquiry-form" onSubmit={send}><h3>Tell me about your project</h3><p>This opens your email app with the details filled in.</p><div className="form-row"><label>Your name<input name="name" value={fields.name} onChange={set} required autoComplete="name"/></label><label>Email<input name="email" type="email" value={fields.email} onChange={set} required autoComplete="email"/></label></div><div className="form-row"><label>Project type<select name="type" value={fields.type} onChange={set} required><option value="">Select a type</option><option>Web application</option><option>E-commerce</option><option>Business system / dashboard</option><option>Flutter mobile app</option><option>Other</option></select></label><label>Approximate budget (optional)<select name="budget" value={fields.budget} onChange={set}><option value="">Not sure yet</option><option>Under $1,000</option><option>$1,000–$5,000</option><option>$5,000–$10,000</option><option>Over $10,000</option></select></label></div><label>What are you building?<textarea name="requirements" value={fields.requirements} onChange={set} required rows="4" placeholder="The problem, key features, and any timeline..."/></label><button className="button" type="submit">Prepare Email <ArrowRight size={18}/></button></form>
+}
+function ProjectPreview({ kind, status }) {
+  if (kind === 'mayford') return <div className="project-preview mayford real-screenshot"><img src={mayfordScreenshot} alt="Mayford Engineering Consulting About page" loading="lazy" /><span className="preview-label">Actual website screenshot</span></div>
+  if (kind === 'hexa') return <div className="project-preview hexa real-screenshot"><img src={hexaScreenshot} alt="Hexa AI frontend assessment homepage" loading="lazy" /><span className="preview-label">Actual assessment screenshot</span></div>
+  return <div className={`project-preview ${kind}`} aria-label="Illustrative interface preview">
+    <div className="mock-browser"><span className="browser-dots">● ● ●</span><span>{kind === 'dispatch' ? 'fleet / overview' : kind === 'social' ? 'community / feed' : kind === 'hexa' ? 'hexa / product' : 'mayford / about'}</span><span>↗</span></div>
+    <div className="mock-content"><div className="mock-sidebar"><b>◈</b><i/><i/><i/><i/></div><div className="mock-body"><small>{kind === 'dispatch' ? 'LIVE OPERATIONS' : kind === 'social' ? 'COMMUNITY' : kind === 'hexa' ? 'PRODUCT EXPERIENCE' : 'ENGINEERING CONSULTING'}</small><strong>{kind === 'dispatch' ? 'Fleet overview' : kind === 'social' ? 'Stay connected.' : kind === 'hexa' ? 'Ideas into possibility.' : 'Built on experience.'}</strong><div className="mock-metrics"><i/><i/><i/></div><div className="mock-chart"><i/><i/><i/><i/><i/><i/><i/><i/><i/><i/></div></div></div>
+    <span className="preview-label">{status} · illustrative preview</span>
+  </div>
+}
+function HeroVisual() {
+  return <div className="hero-visual type-visual" aria-label="Typography highlighting web, systems, and mobile development"><div className="type-frame"><div className="type-frame-top"><span>AM / DEVELOPMENT</span><span>2026 ↗</span></div><div className="type-lines"><span>WEB<span className="type-dot">.</span></span><span>SYSTEMS<span className="type-dot">.</span></span><span>MOBILE<span className="type-dot">.</span></span></div><div className="type-frame-bottom"><span>IDEA → PRODUCT</span><span>FULL-STACK DEVELOPMENT</span></div></div></div>
+}
+function App() {
+  const [menuOpen, setMenuOpen] = useState(false)
+  const [theme, setTheme] = useState(() => {
+    try { return localStorage.getItem('portfolio-theme') === 'light' ? 'light' : 'dark' } catch { return 'dark' }
+  })
+  const toggleTheme = () => {
+    const next = theme === 'dark' ? 'light' : 'dark'
+    setTheme(next)
+    try { localStorage.setItem('portfolio-theme', next) } catch { /* Theme still works for this visit. */ }
+  }
+  return <div className="site" data-theme={theme}>
+    <a className="skip-link" href="#main">Skip to content</a>
+    <header className="site-header"><div className="container nav-inner"><a className="brand" href="#home" onClick={() => setMenuOpen(false)}>AM<span>.</span> <small>Abdul Moied</small></a><nav className={menuOpen ? 'nav-links open' : 'nav-links'} aria-label="Main navigation">{['Projects','Services','About','Contact'].map(item => <a href={`#${item.toLowerCase()}`} key={item} onClick={() => setMenuOpen(false)}>{item}</a>)}</nav><div className="nav-actions"><button className="theme-toggle" type="button" onClick={toggleTheme} aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'} title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}>{theme === 'dark' ? <Moon size={18}/> : <Sun size={18}/>}</button><a className="button header-cta" href="mailto:abdulmoid648@gmail.com">Hire Me <ArrowUpRight size={16}/></a><button className="menu-button" type="button" aria-label={menuOpen ? 'Close menu' : 'Open menu'} aria-expanded={menuOpen} onClick={() => setMenuOpen(v => !v)}>{menuOpen ? <X/> : <Menu/>}</button></div></div></header>
+    <main id="main">
+      <section className="hero section" id="home"><div className="container hero-grid"><div className="hero-copy"><div className="eyebrow"><i/> AVAILABLE FOR PROJECTS · REMOTE</div><h1>I Build Digital Products <span>That Help Businesses Grow.</span></h1><p>I'm a Full-Stack Developer building modern web applications, e-commerce platforms, custom business systems, and mobile apps. From first idea to a product people can use.</p><div className="hero-actions"><a className="button" href="#projects">View My Work <ArrowRight size={18}/></a><a className="button button-outline" href="#contact">Let's Work Together <ArrowUpRight size={18}/></a></div><div className="hero-footnote">REACT · NEXT.JS · NESTJS · FLUTTER <span>BASED IN LAHORE · WORKING REMOTELY</span></div></div><HeroVisual/></div></section>
+      <section className="section section-alt" id="projects"><div className="container"><div className="section-heading"><div><div className="kicker">01 / SELECTED WORK</div><h2>Proof is in the <span>projects.</span></h2></div><p>A selection of products and websites I've built or contributed to.</p></div><div className="project-grid">{projects.map((p, index) => <article className="project-card" key={p.title}><ProjectPreview kind={p.kind} status={p.status}/><div className="project-details"><div className="project-meta"><span>{p.type}</span><span>0{index+1} / 04</span></div><h3>{p.title}</h3><p>{p.description}</p><div className="project-bottom"><div className="tags">{p.stack.map(s=><span key={s}>{s}</span>)}</div><a href={`#project-${index+1}`} aria-label={`Read details about ${p.title}`}>Details <ArrowRight size={16}/></a>{p.url && <a href={p.url} target="_blank" rel="noreferrer" aria-label={`View ${p.title} live`}>Live <ArrowUpRight size={16}/></a>}</div></div></article>)}</div><p className="project-note">Mayford and Hexa AI use actual site screenshots. Dispatch and Social Media Platform previews remain illustrative.</p></div></section>
+      <section className="section" id="services"><div className="container"><div className="section-heading"><div><div className="kicker">02 / WHAT I DO</div><h2>Solutions built around <span>your business.</span></h2></div><p>Practical development services, from a single feature to an entire product.</p></div><div className="service-grid">{services.map(([title,body],i)=><article className="service-card" key={title}><div className="service-number">0{i+1} / 04 <ArrowUpRight size={20}/></div><div className="service-icon"><Code2 size={24}/></div><h3>{title}</h3><p>{body}</p></article>)}</div></div></section>
+      <section className="section section-alt" id="about"><div className="container about-grid"><div><div className="kicker">03 / ABOUT ME</div><h2>One developer.<br/><span>The whole picture.</span></h2><p>I'm Abdul Moied, a Full-Stack Developer who enjoys turning complicated requirements into clear, reliable applications. I work across frontend, backend, and mobile development, with a particular interest in real-time systems.</p><p>I've built live tracking and dispatch features for a trucking business and shipped production frontend work for client websites and products. I like working closely with founders and small teams, understanding the problem, and seeing the solution through to delivery.</p><a className="text-link" href="mailto:abdulmoid648@gmail.com">Tell me about your project <ArrowRight size={18}/></a></div><div className="expertise"><div className="expertise-heading">TECHNOLOGIES & EXPERTISE <span>◈</span></div><div className="skills-grid">{skills.map(([name,Icon])=><div className="skill" key={name}>{createElement(Icon, { size: 22 })}<span>{name}</span></div>)}</div><div className="education">✓ &nbsp; BS Computer Science · Riphah International University</div></div></div></section>
+      <section className="section"><div className="container"><div className="kicker">04 / HOW I WORK</div><h2>A clear path from <span>idea to launch.</span></h2><div className="process-grid">{process.map(([title,body],i)=><div className="process-step" key={title}><span>0{i+1} <ArrowRight size={18}/></span><h3>{title}</h3><p>{body}</p></div>)}</div></div></section>
+      <section className="section contact-section" id="contact"><div className="container contact-panel"><div><div className="kicker">05 / LET'S CONNECT</div><h2>Have a Project in Mind?<br/><span>Let's Build It.</span></h2><p>Tell me what you're working on. I'm open to remote projects and conversations with teams building something useful.</p><a className="button" href="mailto:abdulmoid648@gmail.com?subject=Project%20inquiry">Start a Conversation <ArrowRight size={18}/></a></div><div className="contact-links"><a href="mailto:abdulmoid648@gmail.com"><Mail size={20}/><span><small>EMAIL</small>abdulmoid648@gmail.com</span><ArrowUpRight size={18}/></a><a href="https://www.linkedin.com/in/abdul-moied-farooq-0639b8304/" target="_blank" rel="noreferrer"><ArrowUpRight size={20}/><span><small>CONNECT</small>LinkedIn</span><ArrowUpRight size={18}/></a><a href="https://github.com/abdulmoid648" target="_blank" rel="noreferrer"><Github size={20}/><span><small>SEE MY CODE</small>GitHub</span><ArrowUpRight size={18}/></a></div></div></section>
+      <section className="section section-alt" id="project-details"><div className="container"><div className="kicker">PROJECT CONTEXT</div><h2>What I built and <span>why it matters.</span></h2><div className="detail-grid">{projectDetails.map((item, index) => <article className="detail-card" key={item.title} id={`project-${index + 1}`}><span className="kicker">0{index + 1} / 04</span><h3>{item.title}</h3><h4>The problem</h4><p>{item.problem}</p><h4>My contribution</h4><p>{item.contribution}</p><small>{item.availability}</small>{item.title === 'Mayford Engineering' && <MayfordTrainingWork/>}</article>)}</div></div></section>
+      <section className="section inquiry-section"><div className="container"><InquiryForm/></div></section>
+    </main><footer><div className="container footer-inner"><span className="brand">AM<span>.</span></span><span>© {new Date().getFullYear()} Abdul Moied. Built with purpose.</span><a href="#home">Back to top ↑</a></div></footer>
+  </div>
+}
+export default App

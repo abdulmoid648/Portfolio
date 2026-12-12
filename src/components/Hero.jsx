@@ -17,16 +17,16 @@ const Hero = () => {
           <div className="term-text" style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
 
             <span>[IDENTITY]: <span style={{ color: 'white' }}>Abdul Moied</span></span>
-            <span>[ROLE]: <span style={{ color: 'white' }}>Computer Science Student</span></span>
-            <span>[FOCUS]: <span style={{ color: 'white' }}>MERN Stack {"&"} Flutter Development</span></span>
+            <span>[ROLE]: <span style={{ color: 'white' }}>Fullstack Developer // Remote</span></span>
+            <span>[FOCUS]: <span style={{ color: 'white' }}>Real-Time Systems · React · Next.js · NestJS · Flutter</span></span>
             <span>[LOCATION]: <span style={{ color: 'white' }}>Lahore_PK // Global_Remote</span></span>
             <br />
             <span style={{ color: 'var(--term-dim)', lineHeight: '1.6' }}>
-              {"Building high-performance web and mobile solutions while mastering the core principles of Software Engineering."}
+              {"I build production web and mobile apps with live location tracking, instant messaging, and data that updates the moment something changes. I own features end to end—from backend and real-time layers to the driver-facing mobile app."}
             </span>
           </div>
           <div style={{ marginTop: '2rem' }}>
-            <button className="term-btn">{'> EXECUTE_STARTUP'}</button>
+            <button className="term-btn">{'> AVAILABLE_FOR_REMOTE_WORK'}</button>
           </div>
         </motion.div>
 

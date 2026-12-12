@@ -5,20 +5,20 @@ import {
   Database, Briefcase, GitBranch, BookOpen, Smartphone
 } from 'lucide-react';
 import {
-  SiNextdotjs, SiFlutter, SiGraphql,
-  SiTypescript, SiRust, SiTailwindcss
+  SiNextdotjs, SiFlutter, SiNestjs,
+  SiTypescript, SiReact, SiTailwindcss
 } from 'react-icons/si';
-import { FaAws } from 'react-icons/fa';
+import profileImage from '../assets/profile.jpeg';
 
-const PROFILE_IMAGE = 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=400&h=500&fit=crop&crop=face';
+const PROFILE_IMAGE = profileImage;
 const DASHBOARD_IMAGE = 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=800&h=500&fit=crop';
 
 const techStack = [
+  { name: 'React', icon: SiReact, color: '#61DAFB' },
   { name: 'Next.js', icon: SiNextdotjs, color: '#ffffff' },
+  { name: 'NestJS', icon: SiNestjs, color: '#E0234E' },
   { name: 'Flutter', icon: SiFlutter, color: '#02569B' },
-  { name: 'GraphQL', icon: SiGraphql, color: '#E10098' },
   { name: 'TypeScript', icon: SiTypescript, color: '#3178C6' },
-  { name: 'Rust', icon: SiRust, color: '#DEA584' },
   { name: 'Tailwind CSS', icon: SiTailwindcss, color: '#06B6D4' },
 ];
 
@@ -65,20 +65,20 @@ const BentoDashboard = ({ onOpenWindow }) => {
           variants={cardVariant}
           whileHover={{ y: -4, transition: { duration: 0.2 } }}
         >
-          <span className="bd-hero-badge">Hero Shot</span>
+          <span className="bd-hero-badge">Available Remote</span>
           <h1 className="bd-hero-title">
-            CS Student |<br />Always Learning
+            Fullstack Developer<br />Real-Time Systems
           </h1>
           <p className="bd-hero-desc">
-            Computer Science student at Riphah International University,
-            passionate about learning.
+            Production web and mobile apps built with React, Next.js, NestJS,
+            WebSockets, and Flutter.
           </p>
           <div className="bd-hero-actions">
             <button className="bd-btn-pill" onClick={() => onOpenWindow?.('hero')}>
-              Learn More
+              About Me
             </button>
             <button className="bd-btn-ghost" onClick={() => onOpenWindow?.('projects')}>
-              More now &rarr;
+              View Projects &rarr;
             </button>
           </div>
           <div className="bd-hero-photo">
@@ -102,10 +102,6 @@ const BentoDashboard = ({ onOpenWindow }) => {
               <span>{t.name}</span>
             </div>
           ))}
-          <div className="bd-tech-row">
-            <FaAws size={18} color="#FF9900" />
-            <span>AWS</span>
-          </div>
         </motion.div>
 
         {/* ═══ TOP-RIGHT STATS ═══ */}
@@ -117,7 +113,7 @@ const BentoDashboard = ({ onOpenWindow }) => {
         />
         <StatCard
           icon={Server} iconColor="#339933"
-          value="Node.js" label="Express / APIs"
+          value="NestJS" label="WebSockets / APIs"
           style={{ gridColumn: '6 / 7', gridRow: '1 / 2' }}
           index={3}
         />
@@ -145,7 +141,7 @@ const BentoDashboard = ({ onOpenWindow }) => {
         />
         <StatCard
           icon={Briefcase} iconColor="#10b981"
-          value="Frontend Dev" label="Verdant Soft Intern"
+          value="Fullstack Dev" label="Redfox Dispatch"
           style={{ gridColumn: '2 / 3', gridRow: '3 / 4' }}
           index={6}
         />
@@ -162,28 +158,28 @@ const BentoDashboard = ({ onOpenWindow }) => {
           onClick={() => onOpenWindow?.('projects')}
         >
           <div className="bd-featured-img-wrap">
-            <img src={DASHBOARD_IMAGE} alt="TaskFlow Pro Dashboard" />
+            <img src={DASHBOARD_IMAGE} alt="Real-time dispatch dashboard" />
           </div>
           <div className="bd-featured-body">
             <span className="bd-featured-badge">Featured</span>
-            <h3 className="bd-featured-name">TaskFlow Pro</h3>
+            <h3 className="bd-featured-name">Dispatch Platform</h3>
             <p className="bd-featured-desc">
-              High-resolution production-grade task management with real-time
-              bidirectional sync, features, and technologies.
+              Live GPS tracking, load and route management, and media sharing
+              for a trucking dispatch company.
             </p>
-            <button className="bd-btn-pill bd-btn-sm">Feature UI &rarr;</button>
+            <button className="bd-btn-pill bd-btn-sm">View work &rarr;</button>
           </div>
         </motion.div>
 
         <StatCard
           icon={Layers} iconColor="#a78bfa"
-          value="100" label="Projects & Inside"
+          value="Live GPS" label="Driver Tracking"
           style={{ gridColumn: '5 / 6', gridRow: '3 / 4' }}
           index={8}
         />
         <StatCard
           icon={GitBranch} iconColor="#f0f6fc"
-          value="500+" label="Commits"
+          value="Media" label="Cloudinary Sharing"
           style={{ gridColumn: '6 / 7', gridRow: '3 / 4' }}
           index={9}
         />
@@ -206,7 +202,7 @@ const BentoDashboard = ({ onOpenWindow }) => {
         </motion.div>
         <StatCard
           icon={Cloud} iconColor="#38bdf8"
-          value="Cloud-" label="Native"
+          value="Remote" label="Fullstack Roles"
           style={{ gridColumn: '5 / 6', gridRow: '4 / 5' }}
           index={12}
         />
