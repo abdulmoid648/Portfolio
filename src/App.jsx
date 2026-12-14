@@ -69,7 +69,23 @@ function ProjectPreview({ kind, status }) {
   </div>
 }
 function HeroVisual() {
-  return <div className="hero-visual type-visual" aria-label="Typography highlighting web, systems, and mobile development"><div className="type-frame"><div className="type-frame-top"><span>AM / DEVELOPMENT</span><span>2026 ↗</span></div><div className="type-lines"><span>WEB<span className="type-dot">.</span></span><span>SYSTEMS<span className="type-dot">.</span></span><span>MOBILE<span className="type-dot">.</span></span></div><div className="type-frame-bottom"><span>IDEA → PRODUCT</span><span>FULL-STACK DEVELOPMENT</span></div></div></div>
+  return <div className="agent-visual spatial-scene" aria-label="AI agent spatially orchestrates an application architecture, then assembles it into a client management dashboard">
+    <div className="scene-head"><span><i/> AUTONOMOUS BUILD / 01</span><span className="scene-phase"><b>REQUEST RECEIVED</b><b>ARCHITECTURE MAPPED</b><b>SYSTEMS CONNECTED</b><b>PRODUCT DELIVERED</b></span></div>
+    <div className="scene-stage">
+      <div className="scene-request"><small>CLIENT BRIEF</small><strong>Automate my client pipeline.</strong><span>CRM · qualification · follow-up</span></div>
+      <svg className="scene-wiring" viewBox="0 0 600 340" preserveAspectRatio="none" aria-hidden="true"><path className="wire w1" d="M300 170 C220 130 160 92 92 80"/><path className="wire w2" d="M300 170 C380 130 440 92 508 80"/><path className="wire w3" d="M300 170 C215 200 150 245 98 270"/><path className="wire w4" d="M300 170 C385 200 450 245 502 270"/><path className="wire w5" d="M300 170 C300 220 300 260 300 315"/><circle className="packet pk1" r="3"><animateMotion dur="2.4s" repeatCount="indefinite" path="M300 170 C220 130 160 92 92 80"/></circle><circle className="packet pk2" r="3"><animateMotion dur="2.8s" repeatCount="indefinite" path="M300 170 C380 130 440 92 508 80"/></circle><circle className="packet pk3" r="3"><animateMotion dur="2.6s" repeatCount="indefinite" path="M300 170 C215 200 150 245 98 270"/></circle><circle className="packet pk4" r="3"><animateMotion dur="3s" repeatCount="indefinite" path="M300 170 C385 200 450 245 502 270"/></circle></svg>
+      <div className="agent-orbit orbit-one"/><div className="agent-orbit orbit-two"/>
+      <div className="central-agent"><div className="agent-halo"/><span className="agent-sigil">A<span>✳</span></span><small>ORCHESTRATOR</small><b className="agent-thinking">ANALYZING</b></div>
+      <div className="orbit-node orbit-frontend"><span>01</span><b>Frontend</b><small>React interface</small></div>
+      <div className="orbit-node orbit-backend"><span>02</span><b>Backend API</b><small>NestJS services</small></div>
+      <div className="orbit-node orbit-database"><span>03</span><b>Database</b><small>Client records</small></div>
+      <div className="orbit-node orbit-ai"><span>04</span><b>AI + Workflow</b><small>Qualify · follow up</small></div>
+      <div className="orbit-node orbit-services"><span>05</span><b>Services</b><small>Email · calendar</small></div>
+      <div className="scene-code"><span>BUILD PLAN <i>GENERATING</i></span><code>lead → qualify → save → follow up</code></div>
+      <div className="scene-product"><div className="product-top"><b>CLIENTS</b><span>⌕ &nbsp; ＋</span></div><div className="product-kpis"><span><small>CLIENTS</small><b>248</b></span><span><small>ACTIVE LEADS</small><b>18</b></span></div><div className="product-row"><i/> <span>Northstar Studio<small>Qualified · Follow-up scheduled</small></span><b>↗</b></div><div className="product-row"><i/> <span>Fieldwork Co.<small>New inquiry · AI reviewed</small></span><b>↗</b></div></div>
+    </div>
+    <div className="scene-footer"><span>REQUEST</span><i/><span>ARCHITECT</span><i/><span>CONNECT</span><i/><span>DELIVER</span></div>
+  </div>
 }
 function App() {
   const [menuOpen, setMenuOpen] = useState(false)
