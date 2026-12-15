@@ -109,7 +109,6 @@
 .agent-visual.spatial-scene{min-height:0;height:520px;padding:20px 22px 15px;border-radius:18px;background:radial-gradient(ellipse at 50% 47%,var(--raised) 0%,var(--card) 43%,var(--bg) 100%);overflow:hidden}
 .scene-head{position:relative;z-index:3;display:flex;justify-content:space-between;color:var(--subtle);font:700 9px 'DM Sans',sans-serif;letter-spacing:.15em}
 .scene-head>span:first-child{display:flex;align-items:center;gap:8px}.scene-head i{width:6px;height:6px;border-radius:50%;background:var(--text)}
-.scene-phase{animation:phaseText 16s steps(1,end) infinite}
 .scene-stage{height:440px;position:relative;margin-top:2px}
 .scene-wiring{position:absolute;inset:26px 0 0;width:100%;height:calc(100% - 25px);overflow:visible}
 .wire{fill:none;stroke:var(--subtle);stroke-width:1;stroke-dasharray:3 6;opacity:.5;animation:wireReveal 16s ease-in-out infinite}
@@ -177,3 +176,17 @@
 .copy-button:hover{border-color:var(--subtle)}
 .copy-button.copied{border-color:var(--strong)}
 @media(max-width:400px){.contact-links .contact-email{flex-wrap:wrap;gap:0;padding-bottom:14px}.contact-links .contact-email a{flex-basis:100%;padding-bottom:12px}}
+/* Hero diagram: one phase label at a time, proper spacing, and a simpler mobile layout */
+.scene-head{align-items:flex-start;gap:14px}
+.scene-head .scene-title{flex:none}
+.scene-phase{display:grid;justify-items:end;text-align:right;text-transform:uppercase}
+.scene-phase b{grid-area:1/1;white-space:nowrap;opacity:0;animation:phaseLabel 16s steps(1,end) infinite}
+.scene-phase b:nth-child(2){animation-delay:4s}.scene-phase b:nth-child(3){animation-delay:8s}.scene-phase b:nth-child(4){animation-delay:12s}
+@keyframes phaseLabel{0%,24.9%{opacity:1}25%,100%{opacity:0}}
+.scene-footer{flex-wrap:wrap;row-gap:4px}
+@media(max-width:767px){
+  .orbit-database,.orbit-services,.scene-code,.wire.w3,.wire.w4,.packet.pk3,.packet.pk4{display:none}
+  .orbit-ai{left:50%;right:auto;top:auto;bottom:4%;transform:translateX(-50%)}
+  .scene-head{font-size:8px;letter-spacing:.12em}
+}
+@media(prefers-reduced-motion:reduce){.scene-phase b{opacity:0}.scene-phase b:last-child{opacity:1}}
