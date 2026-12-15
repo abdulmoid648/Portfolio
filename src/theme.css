@@ -305,3 +305,15 @@ ol.process-grid{list-style:none;padding:0;margin-bottom:0}
   .site *,.site *::before,.site *::after{animation:none!important;transition:none!important}
   .site .button:hover,.site .theme-toggle:hover,.site .service-card:hover,.site .project-card:hover,.site .project-card:focus-within{transform:none}
 }
+/* Hero (revised): accent highlight, step pills, nodes that light up with their step */
+.site .hero-copy h1 .accent-text{color:var(--accent)}
+.spatial-scene .scene-footer{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+.scene-pill{display:inline-block;padding:3px 9px;border:1px solid var(--border);border-radius:999px;color:var(--subtle);font:700 8px 'DM Sans',sans-serif;letter-spacing:.12em;text-transform:uppercase;white-space:nowrap;opacity:.7;transition:color .25s,border-color .25s,opacity .25s}
+.scene-pill.is-done{opacity:1;color:var(--muted)}
+.scene-pill.is-current{opacity:1;color:var(--accent);border-color:var(--accent)}
+.spatial-scene .scene-phase b.scene-pill{opacity:1}
+.spatial-scene[data-phase="2"] .orbit-node:not(.is-lit){border-color:var(--border);background:var(--card)}
+.spatial-scene .orbit-node.is-lit,.spatial-scene .scene-request.is-lit,.spatial-scene .scene-code.is-lit{border-color:var(--strong);background:var(--raised)}
+.spatial-scene .scene-request,.spatial-scene .scene-code{transition:opacity var(--t),transform var(--t),border-color var(--t),background var(--t)}
+@media(max-width:767px){.spatial-scene .scene-footer{justify-content:flex-start}.scene-pill{padding:3px 7px;letter-spacing:.08em}}
+@media(max-width:767px){.spatial-scene .scene-footer{padding-right:84px;row-gap:5px}}
