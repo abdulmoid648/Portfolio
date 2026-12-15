@@ -1,8 +1,9 @@
 import { createElement, useEffect, useRef, useState } from 'react'
 import { ArrowRight, ArrowUpRight, Check, ChevronDown, Code2, Copy, Github, Mail, Menu, Moon, Sun, X } from 'lucide-react'
 import { SiJavascript, SiTypescript, SiExpress, SiReact, SiNextdotjs, SiNodedotjs, SiNestjs, SiMongodb, SiPostgresql, SiFlutter, SiPython } from 'react-icons/si'
-import mayfordScreenshot from './assets/mayford-about-desktop.png'
-import hexaScreenshot from './assets/hexa-assessment.png'
+// Screenshots are 1200×833 WebP (re-encoded from 1440×1000 PNGs); the frame crops them to 16:9.
+import mayfordScreenshot from './assets/mayford-about-desktop.webp'
+import hexaScreenshot from './assets/hexa-assessment.webp'
 
 // Project media. Drop files into src/assets and import them here; empty slots show a visible TODO.
 const dispatchScreenshot = null // TODO(media): add a Dispatch screenshot, e.g. import dispatchScreenshot from './assets/dispatch.webp'
@@ -136,7 +137,7 @@ function BrowserFrame({ address, label, children }) {
 const hostOf = url => { try { return new URL(url).host } catch { return '' } }
 function ProjectPreview({ project: { kind, title, screenshot, screenshotAlt, screenshotLabel, liveUrl } }) {
   return <BrowserFrame address={hostOf(liveUrl) || `${kind} · preview`} label={screenshot ? screenshotLabel : undefined}>
-    {screenshot ? <img src={screenshot} alt={screenshotAlt ?? `${title} screenshot`} loading="lazy"/> : <MediaPlaceholder todo={`add a ${title.split(':')[0]} screenshot`}/>}
+    {screenshot ? <img src={screenshot} alt={screenshotAlt ?? `${title} screenshot`} width="1200" height="833" loading="lazy" decoding="async"/> : <MediaPlaceholder todo={`add a ${title.split(':')[0]} screenshot`}/>}
   </BrowserFrame>
 }
 function ProjectCard({ project: p, index, total }) {
@@ -203,27 +204,37 @@ function HeroVisual() {
     <button type="button" className="scene-replay" onClick={() => { setPhase(0); setRun(r => r + 1) }} aria-label="Replay the build animation"><span aria-hidden="true">↻</span> Replay</button>
   </div>
 }
-const REVEAL_SELECTOR = '.section-heading, .project-card, .service-card, .about-grid > *, .process-grid, .process-step, .contact-panel, #project-details h2, .detail-card, .inquiry-form'
+// Run layout-reading setup after the first frame has painted, so it never delays first paint.
+const afterFirstPaint = fn => {
+  let timeout
+  const frame = requestAnimationFrame(() => { timeout = setTimeout(fn) })
+  return () => { cancelAnimationFrame(frame); clearTimeout(timeout) }
+}
+const REVEAL_SELECTOR = '.section-heading, .project-card, .service-card, .about-grid > *, .process-grid, .contact-panel'
 // Fade-and-rise each block once as it scrolls into view. Skipped entirely with reduced motion.
 function useRevealOnScroll(rootRef) {
   useEffect(() => {
     const root = rootRef.current
     if (!root || prefersReducedMotion() || !('IntersectionObserver' in window)) return
-    const items = [...root.querySelectorAll(REVEAL_SELECTOR)]
     const observer = new IntersectionObserver(entries => entries.forEach(entry => {
       if (!entry.isIntersecting) return
       entry.target.classList.add('is-visible')
       observer.unobserve(entry.target)
     }), { rootMargin: '0px 0px -8% 0px', threshold: 0.12 })
-    items.forEach(el => {
-      // Already on screen at load: show without animating, so nothing flickers.
-      if (el.getBoundingClientRect().top < window.innerHeight) return
-      const siblings = [...el.parentElement.children].filter(child => child.matches(REVEAL_SELECTOR))
-      el.style.setProperty('--reveal-delay', `${Math.min(siblings.indexOf(el), 5) * 60}ms`)
-      el.classList.add('reveal')
-      observer.observe(el)
+    const cancel = afterFirstPaint(() => {
+      const items = [...root.querySelectorAll(REVEAL_SELECTOR)]
+      // Read every position first, then write, so the browser lays out once instead of once per item.
+      const onScreen = items.map(el => el.getBoundingClientRect().top < window.innerHeight)
+      items.forEach((el, i) => {
+        // Already on screen: show without animating, so nothing flickers.
+        if (onScreen[i]) return
+        const siblings = [...el.parentElement.children].filter(child => child.matches(REVEAL_SELECTOR))
+        el.style.setProperty('--reveal-delay', `${Math.min(siblings.indexOf(el), 5) * 60}ms`)
+        el.classList.add('reveal')
+        observer.observe(el)
+      })
     })
-    return () => observer.disconnect()
+    return () => { cancel(); observer.disconnect() }
   }, [rootRef])
 }
 // "How I work": a vertical line whose accent fill follows the reader's scroll through the steps.
@@ -233,14 +244,17 @@ function useProcessProgress(listRef) {
     if (!list) return
     const steps = [...list.children]
     const render = progress => {
-      list.style.setProperty('--progress', progress.toFixed(3))
-      // The track runs from 8px below the top to the centre of the last dot; a dot lights once the fill reaches it.
-      const trackEnd = steps.at(-1).offsetTop + 12
-      list.style.setProperty('--track-bottom', `${list.offsetHeight - trackEnd}px`)
+      // Read layout first, then write. The track runs from 8px below the top to the centre of the last dot;
+      // a dot lights once the fill reaches it.
+      const tops = steps.map(step => step.offsetTop)
+      const trackEnd = tops.at(-1) + 12
+      const height = list.offsetHeight
       const filled = 8 + progress * (trackEnd - 8)
-      steps.forEach(step => step.classList.toggle('is-active', filled >= step.offsetTop + 9))
+      list.style.setProperty('--progress', progress.toFixed(3))
+      list.style.setProperty('--track-bottom', `${height - trackEnd}px`)
+      steps.forEach((step, i) => step.classList.toggle('is-active', filled >= tops[i] + 9))
     }
-    if (prefersReducedMotion()) { render(1); return }
+    if (prefersReducedMotion()) return afterFirstPaint(() => render(1))
     let frame = 0
     const update = () => {
       frame = 0
@@ -248,10 +262,10 @@ function useProcessProgress(listRef) {
       render(Math.min(1, Math.max(0, (window.innerHeight * 0.6 - rect.top) / rect.height)))
     }
     const schedule = () => { if (!frame) frame = requestAnimationFrame(update) }
-    update()
+    const cancel = afterFirstPaint(update)
     window.addEventListener('scroll', schedule, { passive: true })
     window.addEventListener('resize', schedule)
-    return () => { cancelAnimationFrame(frame); window.removeEventListener('scroll', schedule); window.removeEventListener('resize', schedule) }
+    return () => { cancel(); cancelAnimationFrame(frame); window.removeEventListener('scroll', schedule); window.removeEventListener('resize', schedule) }
   }, [listRef])
 }
 function App() {
