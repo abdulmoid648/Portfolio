@@ -169,3 +169,11 @@
 .project-links a{display:inline-flex;align-items:center;gap:5px;white-space:nowrap;font-size:12px;font-weight:700;color:var(--strong)}
 /* Hero mock panel: make clear the figures are illustrative */
 .product-top .sample-badge{margin-left:auto;margin-right:10px;padding:3px 7px;border:1px solid var(--subtle);border-radius:999px;font:700 8px 'DM Sans',sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--text)}
+/* Contact: email row with copy button */
+.contact-links .contact-email{display:flex;align-items:center;gap:12px;border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
+.contact-links .contact-email a{flex:1;min-width:0;border:0}
+.contact-links .contact-email a span{overflow-wrap:anywhere}
+.copy-button{flex:none;display:inline-flex;align-items:center;gap:7px;padding:8px 12px;border:1px solid var(--border);border-radius:8px;background:var(--raised);color:var(--text);font-size:12px;font-weight:700;transition:border-color .2s,background .2s}
+.copy-button:hover{border-color:var(--subtle)}
+.copy-button.copied{border-color:var(--strong)}
+@media(max-width:400px){.contact-links .contact-email{flex-wrap:wrap;gap:0;padding-bottom:14px}.contact-links .contact-email a{flex-basis:100%;padding-bottom:12px}}
