@@ -299,3 +299,9 @@ ol.process-grid{list-style:none;padding:0;margin-bottom:0}
   .process-step h3{margin-top:0}
 }
 @media(prefers-reduced-motion:reduce){.process-step::before{transition:none}}
+/* Reduced motion: final states everywhere, no movement. (Per-feature guards above cover the hero, reveals, cards and progress line.) */
+@media(prefers-reduced-motion:reduce){
+  html,:root{scroll-behavior:auto}
+  .site *,.site *::before,.site *::after{animation:none!important;transition:none!important}
+  .site .button:hover,.site .theme-toggle:hover,.site .service-card:hover,.site .project-card:hover,.site .project-card:focus-within{transform:none}
+}
