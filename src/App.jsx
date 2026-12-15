@@ -63,13 +63,13 @@ const services = [
 const skills = [
   ['JavaScript', SiJavascript], ['TypeScript', SiTypescript], ['React', SiReact], ['Next.js', SiNextdotjs],
   ['Node.js', SiNodedotjs], ['Express.js', SiExpress], ['NestJS', SiNestjs], ['MongoDB', SiMongodb],
-  ['PostgreSQL / SQL', SiPostgresql], ['Flutter', SiFlutter], ['Python', SiPython],
+  ['PostgreSQL / SQL', SiPostgresql], ['Flutter', SiFlutter], ['Python (basic)', SiPython],
 ]
 const process = [
   ['Discovery', 'Understand your goals, users, and requirements.'],
-  ['Planning', 'Shape the solution and agree on the direction.'],
-  ['Build & test', 'Develop, review, and refine the product.'],
-  ['Launch', 'Deliver a working application and a clear handover.'],
+  ['Planning', 'Agree scope, fixed price and timeline.'],
+  ['Build & test', 'Ship small updates you can review every week.'],
+  ['Launch', 'Deploy, hand over, and stay available for fixes.'],
 ]
 const EMAIL = 'abdulmoid648@gmail.com'
 async function copyText(text) {
@@ -224,22 +224,32 @@ function useRevealOnScroll(rootRef) {
     return () => observer.disconnect()
   }, [rootRef])
 }
-// "How I work": fill each step's segment of the progress line, in order, as the steps come into view.
+// "How I work": a vertical line whose accent fill follows the reader's scroll through the steps.
 function useProcessProgress(listRef) {
   useEffect(() => {
-    const steps = [...(listRef.current?.children ?? [])]
-    const activate = (from, to, stagger) => { for (let i = from; i <= to; i++) { steps[i].style.setProperty('--fill-delay', `${(i - from) * stagger}ms`); steps[i].classList.add('is-active') } }
-    if (prefersReducedMotion() || !('IntersectionObserver' in window)) { activate(0, steps.length - 1, 0); return }
-    let reached = -1
-    const observer = new IntersectionObserver(entries => entries.forEach(entry => {
-      const index = steps.indexOf(entry.target)
-      if (!entry.isIntersecting || index <= reached) return
-      activate(reached + 1, index, 220)
-      reached = index
-      if (reached === steps.length - 1) observer.disconnect()
-    }), { threshold: 0.6 })
-    steps.forEach(step => observer.observe(step))
-    return () => observer.disconnect()
+    const list = listRef.current
+    if (!list) return
+    const steps = [...list.children]
+    const render = progress => {
+      list.style.setProperty('--progress', progress.toFixed(3))
+      // The track runs from 8px below the top to the centre of the last dot; a dot lights once the fill reaches it.
+      const trackEnd = steps.at(-1).offsetTop + 12
+      list.style.setProperty('--track-bottom', `${list.offsetHeight - trackEnd}px`)
+      const filled = 8 + progress * (trackEnd - 8)
+      steps.forEach(step => step.classList.toggle('is-active', filled >= step.offsetTop + 9))
+    }
+    if (prefersReducedMotion()) { render(1); return }
+    let frame = 0
+    const update = () => {
+      frame = 0
+      const rect = list.getBoundingClientRect()
+      render(Math.min(1, Math.max(0, (window.innerHeight * 0.6 - rect.top) / rect.height)))
+    }
+    const schedule = () => { if (!frame) frame = requestAnimationFrame(update) }
+    update()
+    window.addEventListener('scroll', schedule, { passive: true })
+    window.addEventListener('resize', schedule)
+    return () => { cancelAnimationFrame(frame); window.removeEventListener('scroll', schedule); window.removeEventListener('resize', schedule) }
   }, [listRef])
 }
 function App() {
@@ -263,7 +273,7 @@ function App() {
       <section className="hero section" id="home"><div className="container hero-grid"><div className="hero-copy"><div className="eyebrow"><i/> AVAILABLE FOR PROJECTS · REMOTE</div><h1>I build business apps, dashboards and <span className="accent-text">AI&#8209;powered tools</span> for growing businesses.</h1><p>Full-stack developer working across React, Next.js, NestJS and Flutter, from the first brief to a product people use every day.</p><div className="hero-actions"><a className="button" href="#projects">View My Work <ArrowRight size={18}/></a><a className="button button-outline" href="#contact">Let's Work Together <ArrowUpRight size={18}/></a></div><div className="hero-footnote">Lahore, Pakistan · UTC+5 · working remotely</div></div><HeroVisual/></div></section>
       <section className="section section-alt" id="projects"><div className="container"><div className="section-heading"><div><div className="kicker">SELECTED WORK</div><h2>Proof is in the <span>projects.</span></h2></div><p>A selection of products and websites I've built or contributed to.</p></div><div className="project-grid">{projects.map((p, index) => <ProjectCard key={p.title} project={p} index={index} total={projects.length}/>)}</div></div></section>
       <section className="section" id="services"><div className="container"><div className="section-heading"><div><div className="kicker">WHAT I DO</div><h2>Solutions built around <span>your business.</span></h2></div><p>Ordered by the work I can already show you.</p></div><div className="service-grid">{services.map(([title,body,proof])=><article className="service-card" key={title}><div className="service-icon"><Code2 size={24}/></div><h3>{title}</h3><p>{body}</p><p className="service-proof">{proof}</p></article>)}</div></div></section>
-      <section className="section section-alt" id="about"><div className="container about-grid"><div><div className="kicker">ABOUT ME</div><h2>One developer.<br/><span>The whole picture.</span></h2><p>I'm Abdul Moied, a Full-Stack Developer who enjoys turning complicated requirements into clear, reliable applications. I work across frontend, backend, and mobile development, with a particular interest in real-time systems.</p><p>I've contributed to live tracking and dispatch features for a trucking business and shipped production frontend work for client websites and products. I like working closely with founders and small teams, understanding the problem, and seeing the solution through to delivery.</p><a className="text-link" href="mailto:abdulmoid648@gmail.com">Tell me about your project <ArrowRight size={18}/></a></div><div className="expertise"><div className="expertise-heading">TECHNOLOGIES & EXPERTISE <span>◈</span></div><div className="skills-grid">{skills.map(([name,Icon])=><div className="skill" key={name}>{createElement(Icon, { size: 22 })}<span>{name}</span></div>)}</div><div className="education">✓ &nbsp; BS Computer Science · Riphah International University</div></div></div></section>
+      <section className="section section-alt" id="about"><div className="container about-grid"><div><div className="kicker">ABOUT ME</div><h2>One developer.<br/><span>The whole picture.</span></h2><p>I'm Abdul Moied, a Full-Stack Developer who enjoys turning complicated requirements into clear, reliable applications. I work across frontend, backend, and mobile development, with a particular interest in real-time systems.</p><p>I'm currently building Dispatch on my own, a freight platform connecting truck drivers and fleet owners, with Flutter, NestJS and PostgreSQL. I've also shipped production frontend work for client websites. I like working closely with founders and small teams, understanding the problem, and seeing the solution through to delivery.</p><a className="text-link" href="mailto:abdulmoid648@gmail.com">Tell me about your project <ArrowRight size={18}/></a></div><div className="expertise"><div className="expertise-heading">TECHNOLOGIES & EXPERTISE <span>◈</span></div><div className="skills-grid">{skills.map(([name,Icon])=><div className="skill" key={name}>{createElement(Icon, { size: 22 })}<span>{name}</span></div>)}</div><div className="education">✓ &nbsp; BS Computer Science · Riphah International University · expected 2027</div></div></div></section>
       <section className="section"><div className="container"><div className="kicker">HOW I WORK</div><h2>A clear path from <span>idea to launch.</span></h2><ol className="process-grid" ref={processRef}>{process.map(([title,body])=><li className="process-step" key={title}><h3>{title}</h3><p>{body}</p></li>)}</ol></div></section>
       <section className="section contact-section" id="contact"><div className="container contact-panel"><div><div className="kicker">LET'S CONNECT</div><h2>Have a Project in Mind?<br/><span>Let's Build It.</span></h2><p>Tell me what you're working on. I'm open to remote projects and conversations with teams building something useful.</p><a className="button" href="mailto:abdulmoid648@gmail.com?subject=Project%20inquiry">Start a Conversation <ArrowRight size={18}/></a></div><div className="contact-links"><div className="contact-email"><a href={`mailto:${EMAIL}`}><Mail size={20}/><span><small>EMAIL</small>{EMAIL}</span></a><CopyEmailButton/></div><a href="https://www.linkedin.com/in/abdul-moied-farooq-0639b8304/" target="_blank" rel="noreferrer"><ArrowUpRight size={20}/><span><small>CONNECT</small>LinkedIn</span><ArrowUpRight size={18}/></a><a href="https://github.com/abdulmoid648" target="_blank" rel="noreferrer"><Github size={20}/><span><small>SEE MY CODE</small>GitHub</span><ArrowUpRight size={18}/></a></div></div></section>
       <section className="section inquiry-section"><div className="container"><InquiryForm/></div></section>

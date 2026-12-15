@@ -331,3 +331,16 @@ ol.process-grid{list-style:none;padding:0;margin-bottom:0}
 /* Services: proof line under each card */
 .service-card{display:flex;flex-direction:column}
 .site .service-card .service-proof{margin:auto 0 0;padding-top:14px;border-top:1px solid var(--border);color:var(--text);font-size:12px;font-weight:700}
+/* How I work (revised): one vertical timeline at every width; accent fill follows scroll (--progress set in JS) */
+.site ol.process-grid{position:relative;display:grid;grid-template-columns:1fr;gap:0;max-width:720px;margin-top:42px;padding-left:38px}
+.site ol.process-grid::before,.site ol.process-grid::after{content:'';position:absolute;left:8px;top:8px;bottom:8px;width:2px;border-radius:2px}
+.site ol.process-grid::before{background:var(--border)}
+.site ol.process-grid::after{background:var(--accent);transform:scaleY(var(--progress,0));transform-origin:top}
+.site .process-step,.site .process-step:last-child{position:relative;border:0;padding:0 0 30px}
+.site .process-step:last-child{padding-bottom:0}
+.site .process-step::before{content:'';position:absolute;left:-38px;top:3px;width:18px;height:18px;border:2px solid var(--border);border-radius:50%;background:var(--bg);transform:none;transition:border-color .2s,background .2s;box-sizing:border-box}
+.site .process-step.is-active::before{transform:none;border-color:var(--accent);background:var(--accent)}
+.site .process-step h3{margin:0 0 6px}
+.site .process-step p{margin:0}
+@media(prefers-reduced-motion:reduce){.site .process-step::before{transition:none}}
+.site ol.process-grid::before,.site ol.process-grid::after{bottom:var(--track-bottom,8px)}
