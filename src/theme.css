@@ -328,3 +328,6 @@ ol.process-grid{list-style:none;padding:0;margin-bottom:0}
 /* Lift and pan only on hover-capable fine pointers */
 @media not ((hover:hover) and (pointer:fine)){.site .project-card:hover,.site .project-card:focus-within{transform:none;box-shadow:none}}
 @media(prefers-reduced-motion:reduce){.project-panel,.details-toggle svg{transition:none}}
+/* Services: proof line under each card */
+.service-card{display:flex;flex-direction:column}
+.site .service-card .service-proof{margin:auto 0 0;padding-top:14px;border-top:1px solid var(--border);color:var(--text);font-size:12px;font-weight:700}
