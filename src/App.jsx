@@ -181,7 +181,32 @@ function HeroVisual() {
     <button type="button" className="scene-replay" onClick={() => { setPhase(0); setRun(r => r + 1) }} aria-label="Replay the build animation"><RotateCcw size={13} aria-hidden="true"/> Replay</button>
   </div>
 }
+const REVEAL_SELECTOR = '.section-heading, .project-card, .service-card, .about-grid > *, .process-grid, .process-step, .contact-panel, #project-details h2, .detail-card, .inquiry-form'
+// Fade-and-rise each block once as it scrolls into view. Skipped entirely with reduced motion.
+function useRevealOnScroll(rootRef) {
+  useEffect(() => {
+    const root = rootRef.current
+    if (!root || prefersReducedMotion() || !('IntersectionObserver' in window)) return
+    const items = [...root.querySelectorAll(REVEAL_SELECTOR)]
+    const observer = new IntersectionObserver(entries => entries.forEach(entry => {
+      if (!entry.isIntersecting) return
+      entry.target.classList.add('is-visible')
+      observer.unobserve(entry.target)
+    }), { rootMargin: '0px 0px -8% 0px', threshold: 0.12 })
+    items.forEach(el => {
+      // Already on screen at load: show without animating, so nothing flickers.
+      if (el.getBoundingClientRect().top < window.innerHeight) return
+      const siblings = [...el.parentElement.children].filter(child => child.matches(REVEAL_SELECTOR))
+      el.style.setProperty('--reveal-delay', `${Math.min(siblings.indexOf(el), 5) * 60}ms`)
+      el.classList.add('reveal')
+      observer.observe(el)
+    })
+    return () => observer.disconnect()
+  }, [rootRef])
+}
 function App() {
+  const siteRef = useRef(null)
+  useRevealOnScroll(siteRef)
   const [menuOpen, setMenuOpen] = useState(false)
   const [theme, setTheme] = useState(() => {
     try { return localStorage.getItem('portfolio-theme') === 'light' ? 'light' : 'dark' } catch { return 'dark' }
@@ -191,7 +216,7 @@ function App() {
     setTheme(next)
     try { localStorage.setItem('portfolio-theme', next) } catch { /* Theme still works for this visit. */ }
   }
-  return <div className="site" data-theme={theme}>
+  return <div className="site" data-theme={theme} ref={siteRef}>
     <a className="skip-link" href="#main">Skip to content</a>
     <header className="site-header"><div className="container nav-inner"><a className="brand" href="#home" onClick={() => setMenuOpen(false)}>AM<span>.</span> <small>Abdul Moied</small></a><nav className={menuOpen ? 'nav-links open' : 'nav-links'} aria-label="Main navigation">{['Projects','Services','About','Contact'].map(item => <a href={`#${item.toLowerCase()}`} key={item} onClick={() => setMenuOpen(false)}>{item}</a>)}</nav><div className="nav-actions"><button className="theme-toggle" type="button" onClick={toggleTheme} aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'} title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}>{theme === 'dark' ? <Moon size={18}/> : <Sun size={18}/>}</button><a className="button header-cta" href="#contact">Hire Me <ArrowUpRight size={16}/></a><button className="menu-button" type="button" aria-label={menuOpen ? 'Close menu' : 'Open menu'} aria-expanded={menuOpen} onClick={() => setMenuOpen(v => !v)}>{menuOpen ? <X/> : <Menu/>}</button></div></div></header>
     <main id="main">

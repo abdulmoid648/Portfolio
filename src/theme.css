@@ -272,3 +272,9 @@ ol.process-grid{list-style:none;padding:0;margin-bottom:0}
 .scene-replay:hover{color:var(--text);border-color:var(--subtle)}
 @media(max-width:767px){.spatial-scene[data-phase] .orbit-ai{translate:0 0}.spatial-scene .scene-footer{padding-right:70px;justify-content:flex-start}.spatial-scene .scene-footer i{width:12px}}
 @media(prefers-reduced-motion:reduce){.spatial-scene *{transition:none!important}.scene-replay{display:none}}
+/* Scroll reveal (once): opacity 0→1, 16px rise, 250ms ease-out, 60ms stagger between sibling cards.
+   Uses the `translate` property so it doesn't fight hover `transform`s. */
+.reveal:not(.is-visible){opacity:0}
+.reveal.is-visible{animation:revealUp 250ms ease-out var(--reveal-delay,0ms) both}
+@keyframes revealUp{from{opacity:0;translate:0 16px}to{opacity:1;translate:0 0}}
+@media(prefers-reduced-motion:reduce){.reveal,.reveal.is-visible{opacity:1;animation:none}}
