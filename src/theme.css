@@ -85,18 +85,6 @@
 .exec-indicator{margin-left:auto;font:700 7px 'DM Sans',sans-serif;letter-spacing:.1em;color:var(--subtle)}
 .exec-indicator::before{content:'';display:inline-block;width:5px;height:5px;background:var(--text);border-radius:50%;margin-right:5px;animation:statePulse 1.3s infinite}
 .agent-result{padding:0;border:0;background:transparent}
-.crm-mini{height:100%;padding:11px;border:1px solid var(--border);border-radius:9px;background:var(--bg);animation:crmReveal 12s ease-in-out infinite}
-.crm-mini-head{display:flex;justify-content:space-between;font-size:7px;letter-spacing:.12em;color:var(--subtle)}
-.crm-mini-head b{letter-spacing:2px;color:var(--muted)}
-.crm-stats{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:11px 0}
-.crm-stats>div{padding:7px;border:1px solid var(--border);border-radius:6px}
-.crm-stats small{display:block;font-size:6px;letter-spacing:.08em;color:var(--subtle);white-space:nowrap}
-.crm-stats strong{display:block;margin-top:3px;font:700 14px Manrope}
-.crm-activity{display:flex;align-items:center;gap:6px;border-top:1px solid var(--border);padding-top:8px}
-.crm-activity>i{width:5px;height:5px;border-radius:50%;background:var(--text)}
-.crm-activity span{flex:1;min-width:0}.crm-activity b,.crm-activity small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.crm-activity b{font-size:7px}.crm-activity small{margin-top:2px;font-size:6px;color:var(--subtle)}
-.crm-activity em{font-size:8px;color:var(--muted);font-style:normal}
 .agent-caption{gap:0;margin-top:17px}.stage-group{display:contents}.agent-caption>span:not(.stage-group){display:inline-flex}
 .stage-group{display:flex;align-items:center;gap:9px}.stage-label{position:relative;opacity:.48;transition:opacity .3s}
 .stage-group i{width:20px;height:1px;background:var(--border)}
@@ -162,8 +150,6 @@
 /* Project media slots and links */
 .media-placeholder{height:100%;min-height:160px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:16px;text-align:center;background:repeating-linear-gradient(135deg,var(--raised) 0 10px,var(--card) 10px 20px);color:var(--muted);font-size:12px;font-weight:700;letter-spacing:.04em}
 .media-placeholder small{font:11px ui-monospace,monospace;color:var(--subtle)}
-.detail-card .media-placeholder{min-height:180px;margin:0 0 6px;border:1px dashed var(--border);border-radius:10px}
-.detail-video{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border:1px solid var(--border);border-radius:10px;background:var(--raised);margin-bottom:6px}
 .project-links{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
 .project-links a{display:inline-flex;align-items:center;gap:5px;white-space:nowrap;font-size:12px;font-weight:700;color:var(--strong)}
 /* Hero mock panel: make clear the figures are illustrative */
@@ -317,3 +303,28 @@ ol.process-grid{list-style:none;padding:0;margin-bottom:0}
 .spatial-scene .scene-request,.spatial-scene .scene-code{transition:opacity var(--t),transform var(--t),border-color var(--t),background var(--t)}
 @media(max-width:767px){.spatial-scene .scene-footer{justify-content:flex-start}.scene-pill{padding:3px 7px;letter-spacing:.08em}}
 @media(max-width:767px){.spatial-scene .scene-footer{padding-right:84px;row-gap:5px}}
+/* Projects (revised): labels, details toggle, expandable Goal / What I did / Outcome panel */
+.project-grid{grid-auto-rows:auto;align-items:start}
+.project-card{height:auto;container-type:inline-size}
+.project-meta .project-label{padding:3px 8px;border:1px solid var(--border);border-radius:999px;letter-spacing:.08em}
+.details-toggle{display:inline-flex;align-items:center;gap:5px;padding:0;border:0;background:none;color:var(--strong);font-size:12px;font-weight:700;white-space:nowrap}
+.details-toggle svg{transition:transform .3s ease-out}
+.details-toggle[aria-expanded=true] svg{transform:rotate(180deg)}
+.project-panel{display:grid;grid-template-rows:0fr;transition:grid-template-rows 300ms ease-out}
+.project-panel[data-open=true]{grid-template-rows:1fr}
+.project-panel-inner{min-height:0;overflow:hidden;display:grid;grid-template-columns:repeat(3,1fr);gap:0 22px;padding:0 25px}
+.project-panel-inner>div{padding:18px 0 24px;border-top:1px solid var(--border)}
+.project-panel h4{margin:0 0 8px;font:700 11px 'DM Sans',sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+.project-panel p{margin:0;color:var(--muted);font-size:13px;line-height:1.65}
+.panel-link{display:inline-flex;align-items:center;gap:4px;margin-top:10px;color:var(--strong);font-size:12px;font-weight:700;border-bottom:1px solid var(--border)}
+.todo-text{padding:8px 10px;border:1px dashed var(--subtle);border-radius:6px;color:var(--text)!important;font:12px/1.5 ui-monospace,monospace!important}
+.media-placeholder span{font:800 13px ui-monospace,monospace;letter-spacing:.1em;color:var(--text)}
+@container (max-width:480px){.project-panel-inner{grid-template-columns:1fr;padding:0 20px}.project-panel-inner>div{padding:14px 0 16px}.project-panel-inner>div+div{border-top-style:dashed}}
+@media(min-width:1001px){
+  .project-card.featured{display:grid;grid-template-columns:1.15fr 1fr;align-items:center}
+  .project-card.featured .project-panel{grid-column:1/-1}
+  .project-card.featured .project-panel-inner{padding:0 32px}
+}
+/* Lift and pan only on hover-capable fine pointers */
+@media not ((hover:hover) and (pointer:fine)){.site .project-card:hover,.site .project-card:focus-within{transform:none;box-shadow:none}}
+@media(prefers-reduced-motion:reduce){.project-panel,.details-toggle svg{transition:none}}
