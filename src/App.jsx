@@ -115,7 +115,7 @@ function HeroVisual() {
       <div className="orbit-node orbit-ai"><span>04</span><b>AI + Workflow</b><small>Qualify · follow up</small></div>
       <div className="orbit-node orbit-services"><span>05</span><b>Services</b><small>Email · calendar</small></div>
       <div className="scene-code"><span>BUILD PLAN <i>GENERATING</i></span><code>lead → qualify → save → follow up</code></div>
-      <div className="scene-product"><div className="product-top"><b>CLIENTS</b><span>⌕ &nbsp; ＋</span></div><div className="product-kpis"><span><small>CLIENTS</small><b>248</b></span><span><small>ACTIVE LEADS</small><b>18</b></span></div><div className="product-row"><i/> <span>Northstar Studio<small>Qualified · Follow-up scheduled</small></span><b>↗</b></div><div className="product-row"><i/> <span>Fieldwork Co.<small>New inquiry · AI reviewed</small></span><b>↗</b></div></div>
+      <div className="scene-product"><div className="product-top"><b>CLIENTS</b><span className="sample-badge">Sample data</span><span aria-hidden="true">⌕ &nbsp; ＋</span></div><div className="product-kpis"><span><small>CLIENTS</small><b>248</b></span><span><small>ACTIVE LEADS</small><b>18</b></span></div><div className="product-row"><i/> <span>Northstar Studio<small>Qualified · Follow-up scheduled</small></span><b>↗</b></div><div className="product-row"><i/> <span>Fieldwork Co.<small>New inquiry · AI reviewed</small></span><b>↗</b></div></div>
     </div>
     <div className="scene-footer"><span>REQUEST</span><i/><span>ARCHITECT</span><i/><span>CONNECT</span><i/><span>DELIVER</span></div>
   </div>

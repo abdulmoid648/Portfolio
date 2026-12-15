@@ -167,3 +167,5 @@
 .detail-video{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border:1px solid var(--border);border-radius:10px;background:var(--raised);margin-bottom:6px}
 .project-links{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
 .project-links a{display:inline-flex;align-items:center;gap:5px;white-space:nowrap;font-size:12px;font-weight:700;color:var(--strong)}
+/* Hero mock panel: make clear the figures are illustrative */
+.product-top .sample-badge{margin-left:auto;margin-right:10px;padding:3px 7px;border:1px solid var(--subtle);border-radius:999px;font:700 8px 'DM Sans',sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--text)}
