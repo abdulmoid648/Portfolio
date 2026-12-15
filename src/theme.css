@@ -198,3 +198,18 @@
 ol.process-grid{list-style:none;padding:0;margin-bottom:0}
 .process-step h3{margin-top:8px}
 .orbit-node>span{display:none}
+/* Accent: the only colour in the palette. Used for primary buttons, links, focus rings and "Live" badges.
+   Dark: #5B8CFF on #090909 ≈ 6.2:1. Light: #1F5BEB on #fff ≈ 5.6:1 (and white text on it ≈ 5.6:1). */
+.site{--accent:#5b8cff;--accent-hover:#7ea5ff;--on-accent:#050505;--accent-soft:#5b8cff1f}
+.site[data-theme=light]{--accent:#1f5beb;--accent-hover:#1849c2;--on-accent:#fff;--accent-soft:#1f5beb14}
+.site .button:not(.button-outline){background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.site .button:not(.button-outline):hover{background:var(--accent-hover);border-color:var(--accent-hover);filter:none}
+.site .text-link{color:var(--accent);border-color:var(--accent)}
+.site .text-link:hover{color:var(--accent-hover)}
+.site .project-links a{color:var(--accent)}
+.site .project-links a:hover{color:var(--accent-hover)}
+.site .project-links .live-link{padding:4px 9px;border:1px solid var(--accent);border-radius:999px;background:var(--accent-soft)}
+.site .live-link::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--accent);margin-right:2px}
+.site a:focus-visible,.site button:focus-visible,.site input:focus-visible,.site select:focus-visible,.site textarea:focus-visible,.site [tabindex]:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.site .inquiry-form input:focus,.site .inquiry-form select:focus,.site .inquiry-form textarea:focus{border-color:var(--accent)}
+.site .skip-link{background:var(--accent);color:var(--on-accent);border-radius:6px}
