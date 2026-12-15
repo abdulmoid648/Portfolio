@@ -278,3 +278,12 @@ ol.process-grid{list-style:none;padding:0;margin-bottom:0}
 .reveal.is-visible{animation:revealUp 250ms ease-out var(--reveal-delay,0ms) both}
 @keyframes revealUp{from{opacity:0;translate:0 16px}to{opacity:1;translate:0 0}}
 @media(prefers-reduced-motion:reduce){.reveal,.reveal.is-visible{opacity:1;animation:none}}
+/* Project cards: lift 4px with a stronger shadow on hover/focus; slow screenshot pan on hover-capable pointers only */
+.site .project-card{transition:transform .2s ease-out,box-shadow .2s ease-out,border-color .2s}
+.site .project-card:hover,.site .project-card:focus-within{transform:translateY(-4px);box-shadow:0 18px 40px #0000004d;border-color:var(--subtle)}
+.site[data-theme=light] .project-card:hover,.site[data-theme=light] .project-card:focus-within{box-shadow:0 18px 40px #0000001f}
+@media(hover:hover) and (pointer:fine){
+  .browser-view img{transition:object-position 6s ease-in-out}
+  .project-card:hover .browser-view img,.project-card:focus-within .browser-view img{object-position:center 100%;transition-duration:6s}
+}
+@media(prefers-reduced-motion:reduce){.site .project-card,.site .project-card:hover,.site .project-card:focus-within{transform:none;transition:none}.browser-view img{transition:none!important;object-position:center top!important}}
