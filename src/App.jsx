@@ -1,4 +1,5 @@
 import { createElement, useEffect, useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
 import { ArrowRight, ArrowUpRight, Check, ChevronDown, Code2, Copy, Github, Mail, Menu, Moon, Sun, X } from 'lucide-react'
 import { SiJavascript, SiTypescript, SiExpress, SiReact, SiNextdotjs, SiNodedotjs, SiNestjs, SiMongodb, SiPostgresql, SiFlutter, SiPython } from 'react-icons/si'
 // Screenshots are 1200×833 WebP (re-encoded from 1440×1000 PNGs); the frame crops them to 16:9.
@@ -277,13 +278,44 @@ function App() {
   const [theme, setTheme] = useState(() => {
     try { return localStorage.getItem('portfolio-theme') === 'light' ? 'light' : 'dark' } catch { return 'dark' }
   })
-  const toggleTheme = () => {
-    const next = theme === 'dark' ? 'light' : 'dark'
+  // Existing apply-theme logic (state + persistence), unchanged; switchTheme wraps it with the transition.
+  const applyTheme = next => {
     setTheme(next)
     try { localStorage.setItem('portfolio-theme', next) } catch { /* Theme still works for this visit. */ }
   }
+  const glowRef = useRef(null)
+  const switching = useRef(false)
+  const playHorizonGlow = next => {
+    const glow = glowRef.current
+    if (!glow) return
+    glow.className = `horizon-glow ${next === 'light' ? 'is-sun' : 'is-moon'}`
+    glow.animate([{ opacity: 0 }, { opacity: 1, offset: 0.35 }, { opacity: 0 }], { duration: 900, easing: 'ease-out' })
+  }
+  // Sunrise / moonrise: the new theme rises from the bottom centre (the "horizon") as an expanding circle.
+  const switchTheme = next => {
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    if (!document.startViewTransition || reduce) { applyTheme(next); return }
+    if (switching.current) return // ignore clicks while a transition is running
+    switching.current = true
+    const t = document.startViewTransition(() => {
+      flushSync(() => applyTheme(next)) // update the DOM inside the callback, before the new snapshot
+    })
+    t.ready.then(() => {
+      const x = window.innerWidth / 2
+      const y = window.innerHeight
+      const r = Math.hypot(x, y)
+      document.documentElement.animate(
+        { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${r}px at ${x}px ${y}px)`] },
+        { duration: 600, easing: 'cubic-bezier(.2,.7,.2,1)', pseudoElement: '::view-transition-new(root)' },
+      )
+      playHorizonGlow(next)
+    }).catch(() => {})
+    t.finished.catch(() => {}).finally(() => { switching.current = false })
+  }
+  const toggleTheme = () => switchTheme(theme === 'dark' ? 'light' : 'dark')
   return <div className="site" data-theme={theme} ref={siteRef}>
     <a className="skip-link" href="#main">Skip to content</a>
+    <div className="horizon-glow" aria-hidden="true" ref={glowRef}/>
     <header className="site-header"><div className="container nav-inner"><a className="brand" href="#home" onClick={() => setMenuOpen(false)}>AM<span>.</span> <small>Abdul Moied</small></a><nav className={menuOpen ? 'nav-links open' : 'nav-links'} aria-label="Main navigation">{['Projects','Services','About','Contact'].map(item => <a href={`#${item.toLowerCase()}`} key={item} onClick={() => setMenuOpen(false)}>{item}</a>)}</nav><div className="nav-actions"><button className="theme-toggle" type="button" onClick={toggleTheme} aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'} title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}>{theme === 'dark' ? <Moon size={18}/> : <Sun size={18}/>}</button><a className="button header-cta" href="#contact">Hire Me <ArrowUpRight size={16}/></a><button className="menu-button" type="button" aria-label={menuOpen ? 'Close menu' : 'Open menu'} aria-expanded={menuOpen} onClick={() => setMenuOpen(v => !v)}>{menuOpen ? <X/> : <Menu/>}</button></div></div></header>
     <main id="main">
       <section className="hero section" id="home"><div className="container hero-grid"><div className="hero-copy"><div className="eyebrow"><i/> AVAILABLE FOR PROJECTS · REMOTE</div><h1>I build business apps, dashboards and <span className="accent-text">AI&#8209;powered tools</span> for growing businesses.</h1><p>Full-stack developer working across React, Next.js, NestJS and Flutter, from the first brief to a product people use every day.</p><div className="hero-actions"><a className="button" href="#projects">View My Work <ArrowRight size={18}/></a><a className="button button-outline" href="#contact">Let's Work Together <ArrowUpRight size={18}/></a></div><div className="hero-footnote">Lahore, Pakistan · UTC+5 · working remotely</div></div><HeroVisual/></div></section>

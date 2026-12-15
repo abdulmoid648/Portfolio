@@ -347,3 +347,11 @@ ol.process-grid{list-style:none;padding:0;margin-bottom:0}
 .site .contact-panel .inquiry-form{max-width:none;margin:0;padding:0;background:transparent;border:0;border-radius:0}
 @media(max-width:1000px){.site .contact-panel{grid-template-columns:1fr;gap:40px}}
 @media(max-width:480px){.site .contact-panel{padding:26px 20px}}
+/* Sunrise / moonrise theme switch (View Transitions API): the new theme is revealed by a clip-path circle
+   rising from the bottom centre (see switchTheme in App.jsx); a faint glow plays along the bottom edge. */
+::view-transition-old(root),
+::view-transition-new(root){animation:none;mix-blend-mode:normal}
+::view-transition-new(root){z-index:2}
+.horizon-glow{position:fixed;left:0;right:0;bottom:0;height:60vh;pointer-events:none;z-index:50;opacity:0}
+.horizon-glow.is-sun{background:radial-gradient(ellipse 70% 60% at 50% 100%,#ffb34766,transparent 70%)}
+.horizon-glow.is-moon{background:radial-gradient(ellipse 70% 60% at 50% 100%,#6f8cff55,transparent 70%)}
