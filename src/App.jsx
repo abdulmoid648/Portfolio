@@ -204,9 +204,29 @@ function useRevealOnScroll(rootRef) {
     return () => observer.disconnect()
   }, [rootRef])
 }
+// "How I work": fill each step's segment of the progress line, in order, as the steps come into view.
+function useProcessProgress(listRef) {
+  useEffect(() => {
+    const steps = [...(listRef.current?.children ?? [])]
+    const activate = (from, to, stagger) => { for (let i = from; i <= to; i++) { steps[i].style.setProperty('--fill-delay', `${(i - from) * stagger}ms`); steps[i].classList.add('is-active') } }
+    if (prefersReducedMotion() || !('IntersectionObserver' in window)) { activate(0, steps.length - 1, 0); return }
+    let reached = -1
+    const observer = new IntersectionObserver(entries => entries.forEach(entry => {
+      const index = steps.indexOf(entry.target)
+      if (!entry.isIntersecting || index <= reached) return
+      activate(reached + 1, index, 220)
+      reached = index
+      if (reached === steps.length - 1) observer.disconnect()
+    }), { threshold: 0.6 })
+    steps.forEach(step => observer.observe(step))
+    return () => observer.disconnect()
+  }, [listRef])
+}
 function App() {
   const siteRef = useRef(null)
+  const processRef = useRef(null)
   useRevealOnScroll(siteRef)
+  useProcessProgress(processRef)
   const [menuOpen, setMenuOpen] = useState(false)
   const [theme, setTheme] = useState(() => {
     try { return localStorage.getItem('portfolio-theme') === 'light' ? 'light' : 'dark' } catch { return 'dark' }
@@ -224,7 +244,7 @@ function App() {
       <section className="section section-alt" id="projects"><div className="container"><div className="section-heading"><div><div className="kicker">SELECTED WORK</div><h2>Proof is in the <span>projects.</span></h2></div><p>A selection of products and websites I've built or contributed to.</p></div><div className="project-grid">{projects.map((p, index) => <article className={index === 0 ? 'project-card featured' : 'project-card'} key={p.title}><ProjectPreview project={p}/><div className="project-details"><div className="project-meta"><span>{p.type}</span><span>{counter(index, projects.length)}</span></div><h3>{p.title}</h3><p>{p.description}</p><div className="project-bottom"><div className="tags">{p.stack.map(s=><span key={s}>{s}</span>)}</div><div className="project-links"><a href={`#project-${index+1}`} aria-label={`Read details about ${p.title}`}>Details <ArrowRight size={16}/></a>{p.liveUrl && <a className="live-link" href={p.liveUrl} target="_blank" rel="noreferrer" aria-label={`View ${p.title} live (opens in a new tab)`}>Live <ArrowUpRight size={16}/></a>}{p.githubUrl && <a href={p.githubUrl} target="_blank" rel="noreferrer" aria-label={`View ${p.title} source on GitHub (opens in a new tab)`}><Github size={15}/> GitHub</a>}</div></div></div></article>)}</div><p className="project-note">Mayford and Hexa AI use actual site screenshots. The Dispatch preview is illustrative.</p></div></section>
       <section className="section" id="services"><div className="container"><div className="section-heading"><div><div className="kicker">WHAT I DO</div><h2>Solutions built around <span>your business.</span></h2></div><p>Practical development services, from a single feature to an entire product.</p></div><div className="service-grid">{services.map(([title,body])=><article className="service-card" key={title}><div className="service-icon"><Code2 size={24}/></div><h3>{title}</h3><p>{body}</p></article>)}</div></div></section>
       <section className="section section-alt" id="about"><div className="container about-grid"><div><div className="kicker">ABOUT ME</div><h2>One developer.<br/><span>The whole picture.</span></h2><p>I'm Abdul Moied, a Full-Stack Developer who enjoys turning complicated requirements into clear, reliable applications. I work across frontend, backend, and mobile development, with a particular interest in real-time systems.</p><p>I've contributed to live tracking and dispatch features for a trucking business and shipped production frontend work for client websites and products. I like working closely with founders and small teams, understanding the problem, and seeing the solution through to delivery.</p><a className="text-link" href="mailto:abdulmoid648@gmail.com">Tell me about your project <ArrowRight size={18}/></a></div><div className="expertise"><div className="expertise-heading">TECHNOLOGIES & EXPERTISE <span>◈</span></div><div className="skills-grid">{skills.map(([name,Icon])=><div className="skill" key={name}>{createElement(Icon, { size: 22 })}<span>{name}</span></div>)}</div><div className="education">✓ &nbsp; BS Computer Science · Riphah International University</div></div></div></section>
-      <section className="section"><div className="container"><div className="kicker">HOW I WORK</div><h2>A clear path from <span>idea to launch.</span></h2><ol className="process-grid">{process.map(([title,body])=><li className="process-step" key={title}><h3>{title}</h3><p>{body}</p></li>)}</ol></div></section>
+      <section className="section"><div className="container"><div className="kicker">HOW I WORK</div><h2>A clear path from <span>idea to launch.</span></h2><ol className="process-grid" ref={processRef}>{process.map(([title,body])=><li className="process-step" key={title}><h3>{title}</h3><p>{body}</p></li>)}</ol></div></section>
       <section className="section contact-section" id="contact"><div className="container contact-panel"><div><div className="kicker">LET'S CONNECT</div><h2>Have a Project in Mind?<br/><span>Let's Build It.</span></h2><p>Tell me what you're working on. I'm open to remote projects and conversations with teams building something useful.</p><a className="button" href="mailto:abdulmoid648@gmail.com?subject=Project%20inquiry">Start a Conversation <ArrowRight size={18}/></a></div><div className="contact-links"><div className="contact-email"><a href={`mailto:${EMAIL}`}><Mail size={20}/><span><small>EMAIL</small>{EMAIL}</span></a><CopyEmailButton/></div><a href="https://www.linkedin.com/in/abdul-moied-farooq-0639b8304/" target="_blank" rel="noreferrer"><ArrowUpRight size={20}/><span><small>CONNECT</small>LinkedIn</span><ArrowUpRight size={18}/></a><a href="https://github.com/abdulmoid648" target="_blank" rel="noreferrer"><Github size={20}/><span><small>SEE MY CODE</small>GitHub</span><ArrowUpRight size={18}/></a></div></div></section>
       <section className="section section-alt" id="project-details"><div className="container"><div className="kicker">PROJECT CONTEXT</div><h2>What I worked on and <span>why it matters.</span></h2><div className="detail-grid">{projectDetails.map((item, index) => <article className="detail-card" key={item.title} id={`project-${index + 1}`}><span className="kicker">{counter(index, projectDetails.length)}</span><h3>{item.title}</h3>{'video' in item && (item.video ? <video className="detail-video" src={item.video} muted loop playsInline autoPlay={!prefersReducedMotion()} controls preload="metadata" aria-label={`${item.title} screen recording`}/> : import.meta.env.DEV && <MediaPlaceholder label="Screen recording to be added" todo="add a short looping video (crmVideo in App.jsx)"/>)}<h4>The problem</h4><p>{item.problem}</p><h4>My contribution</h4><p>{item.contribution}</p>{item.outcome && <><h4>Outcome</h4><p>{item.outcome}</p></>}<small>{item.availability}</small>{item.title === 'Mayford Engineering' && <MayfordTrainingWork/>}</article>)}</div></div></section>
       <section className="section inquiry-section"><div className="container"><InquiryForm/></div></section>
