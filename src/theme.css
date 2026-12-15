@@ -355,3 +355,15 @@ ol.process-grid{list-style:none;padding:0;margin-bottom:0}
 .horizon-glow{position:fixed;left:0;right:0;bottom:0;height:60vh;pointer-events:none;z-index:50;opacity:0}
 .horizon-glow.is-sun{background:radial-gradient(ellipse 70% 60% at 50% 100%,#ffb34766,transparent 70%)}
 .horizon-glow.is-moon{background:radial-gradient(ellipse 70% 60% at 50% 100%,#6f8cff55,transparent 70%)}
+/* Contact form: inline validation and status messages (existing colours only) */
+.visually-hidden,.site .inquiry-form input.visually-hidden{position:absolute!important;width:1px!important;height:1px!important;margin:-1px!important;padding:0!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;clip-path:inset(50%)!important;white-space:nowrap!important;border:0!important;opacity:0!important}
+.inquiry-form .field{display:flex;flex-direction:column;margin-bottom:17px}
+.inquiry-form .field label{margin-bottom:0}
+.inquiry-form form{position:relative}
+.field-error{margin-top:7px;color:var(--text);font-size:12px;font-weight:700}
+.field-error::before{content:'! ';font-weight:800}
+.site .inquiry-form [aria-invalid=true]{border-color:var(--strong);border-width:2px}
+.form-status p{margin:0 0 18px;padding:12px 14px;border:1px solid var(--border);border-radius:8px;background:var(--raised);color:var(--text);font-size:14px;line-height:1.6}
+.form-status .form-error a{color:var(--strong);text-decoration:underline;overflow-wrap:anywhere}
+.site .inquiry-form .button[disabled]{opacity:.65;cursor:progress}
+.site .inquiry-form h3{margin-bottom:20px}

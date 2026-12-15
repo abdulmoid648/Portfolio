@@ -104,18 +104,79 @@ function CopyEmailButton() {
     <span aria-live="polite">{state === 'copied' ? 'Copied' : state === 'failed' ? 'Copy failed' : 'Copy email'}</span>
   </button>
 }
+// Web3Forms public access key: designed for client-side use, so it lives in the code.
+const WEB3FORMS_KEY = '84978868-4bee-4e3f-95fe-6e6ee05ce753'
+const WEB3FORMS_URL = 'https://api.web3forms.com/submit'
+const EMPTY_INQUIRY = { name: '', email: '', project_type: '', budget: '', message: '' }
+const inquiryChecks = {
+  name: v => (v.trim() ? '' : 'Please enter your name.'),
+  email: v => (!v.trim() ? 'Please enter your email.' : /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim()) ? '' : 'Please enter a valid email address.'),
+  project_type: v => (v ? '' : 'Please choose a project type.'),
+  message: v => (v.trim() ? '' : 'Please tell me a little about the project.'),
+}
+const validateInquiry = fields => Object.fromEntries(Object.entries(inquiryChecks).map(([key, check]) => [key, check(fields[key])]).filter(([, error]) => error))
 function InquiryForm() {
-  const [fields, setFields] = useState({ name: '', email: '', type: '', budget: '', requirements: '' })
-  const set = event => setFields({ ...fields, [event.target.name]: event.target.value })
-  const send = event => {
-    event.preventDefault()
-    const subject = encodeURIComponent(`Project enquiry: ${fields.type || 'New project'}`)
-    const body = encodeURIComponent(`Name: ${fields.name}\nEmail: ${fields.email}\nProject type: ${fields.type}\nBudget: ${fields.budget || 'Not specified'}\n\nRequirements:\n${fields.requirements}`)
-    window.location.href = `mailto:${EMAIL}?subject=${subject}&body=${body}`
+  const [fields, setFields] = useState(EMPTY_INQUIRY)
+  const [errors, setErrors] = useState({})
+  const [status, setStatus] = useState('idle') // idle | sending | sent | error
+  const nameRef = useRef(null)
+  const fieldError = (name, value) => inquiryChecks[name]?.(value) ?? ''
+  const setError = (name, error) => setErrors(current => { const next = { ...current }; if (error) next[name] = error; else delete next[name]; return next })
+  const change = event => {
+    const { name, value } = event.target
+    setFields(current => ({ ...current, [name]: value }))
+    if (errors[name]) setError(name, fieldError(name, value)) // clear the message as soon as it's fixed
   }
-  // TODO(form): connect Formspree or Resend, then rename the button to "Send message".
-  // Until then the form builds a mailto: link and opens the visitor's email app.
-  return <form className="inquiry-form" onSubmit={send}><h3>Tell me about your project</h3><p id="inquiry-help">Opens a pre-filled message in your email app.</p><div className="form-row"><label>Your name<input name="name" value={fields.name} onChange={set} required autoComplete="name"/></label><label>Email<input name="email" type="email" value={fields.email} onChange={set} required autoComplete="email"/></label></div><div className="form-row"><label>Project type<select name="type" value={fields.type} onChange={set} required><option value="">Select a type</option><option>Web application</option><option>E-commerce</option><option>Business system / dashboard</option><option>Flutter mobile app</option><option>Other</option></select></label><label>Approximate budget (optional)<select name="budget" value={fields.budget} onChange={set}><option value="">Not sure yet</option><option>Under $1,000</option><option>$1,000–$5,000</option><option>$5,000–$10,000</option><option>Over $10,000</option></select></label></div><label>What are you building?<textarea name="requirements" value={fields.requirements} onChange={set} required rows="4" placeholder="The problem, key features, and any timeline..."/></label><button className="button" type="submit" aria-describedby="inquiry-help">Open in email app <ArrowRight size={18}/></button></form>
+  const blur = event => setError(event.target.name, fieldError(event.target.name, event.target.value))
+  const submit = async event => {
+    event.preventDefault()
+    const form = event.currentTarget
+    const found = validateInquiry(fields)
+    setErrors(found)
+    const firstInvalid = Object.keys(inquiryChecks).find(key => found[key])
+    if (firstInvalid) { form.elements[firstInvalid]?.focus(); return }
+    const data = new FormData(form)
+    data.append('access_key', WEB3FORMS_KEY)
+    data.append('subject', `Portfolio inquiry from ${fields.name.trim()}`)
+    setStatus('sending')
+    try {
+      const response = await fetch(WEB3FORMS_URL, { method: 'POST', headers: { Accept: 'application/json' }, body: data })
+      const result = await response.json()
+      setStatus(result.success === true ? 'sent' : 'error')
+      if (result.success === true) setFields(EMPTY_INQUIRY)
+    } catch {
+      setStatus('error') // offline or blocked: keep the visitor's input
+    }
+  }
+  const reset = () => {
+    setFields(EMPTY_INQUIRY); setErrors({}); setStatus('idle')
+    requestAnimationFrame(() => nameRef.current?.focus())
+  }
+  // Each field: aria-invalid + aria-describedby point at its inline error text.
+  const a11y = name => ({ 'aria-invalid': errors[name] ? true : undefined, 'aria-describedby': errors[name] ? `${name}-error` : undefined, onBlur: blur })
+  const errorText = name => errors[name] && <span className="field-error" id={`${name}-error`}>{errors[name]}</span>
+  return <div className="inquiry-form">
+    <h3>Tell me about your project</h3>
+    <div className="form-status" aria-live="polite">
+      {status === 'sent' && <p className="form-success">Thanks, I'll reply within one working day.</p>}
+      {status === 'error' && <p className="form-error">Something went wrong. Email me directly at <a href={`mailto:${EMAIL}`}>{EMAIL}</a></p>}
+    </div>
+    {status === 'sent'
+      ? <button type="button" className="button button-outline form-again" onClick={reset}>Send another message</button>
+      : <form onSubmit={submit} noValidate>
+        <input type="checkbox" name="botcheck" className="visually-hidden" tabIndex={-1} autoComplete="off" aria-hidden="true"/>
+        <div className="form-row">
+          <div className="field"><label>Your name<input ref={nameRef} name="name" value={fields.name} onChange={change} required autoComplete="name" {...a11y('name')}/></label>{errorText('name')}</div>
+          <div className="field"><label>Email<input name="email" type="email" value={fields.email} onChange={change} required autoComplete="email" {...a11y('email')}/></label>{errorText('email')}</div>
+        </div>
+        <div className="form-row">
+          <div className="field"><label>Project type<select name="project_type" value={fields.project_type} onChange={change} required {...a11y('project_type')}><option value="">Select a type</option><option>Web application</option><option>E-commerce</option><option>Business system / dashboard</option><option>Flutter mobile app</option><option>Other</option></select></label>{errorText('project_type')}</div>
+          <div className="field"><label>Approximate budget (optional)<select name="budget" value={fields.budget} onChange={change}><option value="">Not sure yet</option><option>Under $1,000</option><option>$1,000–$5,000</option><option>$5,000–$10,000</option><option>Over $10,000</option></select></label></div>
+        </div>
+        <div className="field"><label>What are you building?<textarea name="message" value={fields.message} onChange={change} required rows="4" placeholder="The problem, key features, and any timeline..." {...a11y('message')}/></label>{errorText('message')}</div>
+        <button className="button" type="submit" disabled={status === 'sending'}>{status === 'sending' ? 'Sending…' : <>Send message <ArrowRight size={18}/></>}</button>
+      </form>}
+  </div>
 }
 const counter = (index, total) => `${String(index + 1).padStart(2, '0')} / ${String(total).padStart(2, '0')}`
 const prefersReducedMotion = () => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
