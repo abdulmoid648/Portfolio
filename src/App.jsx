@@ -1,6 +1,6 @@
 import { createElement, useEffect, useRef, useState } from 'react'
 import { ArrowRight, ArrowUpRight, Check, Code2, Copy, Github, Mail, Menu, Moon, Sun, X } from 'lucide-react'
-import { SiJavascript, SiReact, SiNextdotjs, SiNodedotjs, SiNestjs, SiMongodb, SiPostgresql, SiFlutter, SiPython } from 'react-icons/si'
+import { SiJavascript, SiTypescript, SiExpress, SiReact, SiNextdotjs, SiNodedotjs, SiNestjs, SiMongodb, SiPostgresql, SiFlutter, SiPython } from 'react-icons/si'
 import mayfordScreenshot from './assets/mayford-about-desktop.png'
 import mayfordTrainingScreenshot from './assets/mayford-training.png'
 import mayfordProgramScreenshot from './assets/mayford-training-program.png'
@@ -41,8 +41,8 @@ const services = [
   ['Flutter Mobile Apps', 'Cross-platform mobile apps connected to the systems behind your business.'],
 ]
 const skills = [
-  ['JavaScript', SiJavascript], ['React', SiReact], ['Next.js', SiNextdotjs],
-  ['Node.js', SiNodedotjs], ['NestJS', SiNestjs], ['MongoDB', SiMongodb],
+  ['JavaScript', SiJavascript], ['TypeScript', SiTypescript], ['React', SiReact], ['Next.js', SiNextdotjs],
+  ['Node.js', SiNodedotjs], ['Express.js', SiExpress], ['NestJS', SiNestjs], ['MongoDB', SiMongodb],
   ['PostgreSQL / SQL', SiPostgresql], ['Flutter', SiFlutter], ['Python', SiPython],
 ]
 const process = [
