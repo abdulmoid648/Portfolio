@@ -193,3 +193,8 @@
 /* Longer hero headline: scale down slightly so it stays at 3–4 lines */
 .site .hero-copy h1{font-size:clamp(38px,4.6vw,60px);letter-spacing:-.055em}
 @media(max-width:700px){.site .hero-copy h1{font-size:clamp(34px,9vw,50px)}}
+/* Plain section titles: service cards and process steps no longer carry numbers */
+.service-card .service-icon{margin-top:0}
+ol.process-grid{list-style:none;padding:0;margin-bottom:0}
+.process-step h3{margin-top:8px}
+.orbit-node>span{display:none}
