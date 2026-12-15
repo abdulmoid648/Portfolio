@@ -240,3 +240,35 @@ ol.process-grid{list-style:none;padding:0;margin-bottom:0}
 @media(min-width:1001px){.project-card.featured .project-details{justify-content:center}.project-card.featured .project-bottom{margin-top:0;padding-top:28px}}
 .browser-view .mock-body{padding:14px}.browser-view .mock-body strong{margin:6px 0 12px}.browser-view .mock-chart{height:58%}
 @media(max-width:480px){.browser-view .mock-body{padding:10px}.browser-view .mock-body strong{font-size:14px;margin:4px 0 8px}.browser-view .mock-chart{height:45%;padding-top:8px}.browser-view .mock-sidebar{gap:12px;padding:12px 0}}
+/* Hero sequence: plays once (Request → Architect → Connect → Deliver, ≈3s), then rests on the final frame.
+   React sets data-phase; these rules replace the old 16s infinite keyframe loops. */
+.spatial-scene *,.spatial-scene *::before,.spatial-scene *::after{animation:none!important}
+.spatial-scene{--t:.55s cubic-bezier(.2,.7,.2,1)}
+.spatial-scene .scene-phase b{grid-area:1/1;opacity:1;animation:none}
+.spatial-scene .scene-request{opacity:1;transform:translate(-50%,0);transition:opacity var(--t),transform var(--t)}
+.spatial-scene .wire{opacity:0;stroke-dashoffset:40;transition:opacity var(--t),stroke-dashoffset .7s ease-out}
+.spatial-scene .orbit-node{opacity:0;translate:0 8px;transition:opacity var(--t),translate var(--t),border-color var(--t),background var(--t)}
+.spatial-scene .central-agent{transition:transform var(--t)}
+.spatial-scene .scene-code{opacity:0;transform:translate(-50%,10px);transition:opacity var(--t),transform var(--t)}
+.spatial-scene .scene-product{opacity:0;transform:translate(-50%,-42%) scale(.82);transition:opacity .6s ease-out,transform .6s cubic-bezier(.2,.7,.2,1)}
+.spatial-scene .scene-footer span{display:inline-flex;align-items:center;gap:8px;opacity:.4;transition:opacity .3s,color .3s;animation:none}
+.spatial-scene .scene-footer span.is-done{opacity:.75}
+.spatial-scene .scene-footer span.is-current{opacity:1;color:var(--text)}
+.spatial-scene .scene-footer i{display:inline-block;width:20px;height:1px;background:var(--border)}
+/* Architect */
+.spatial-scene:not([data-phase="0"]) .orbit-node{opacity:1;translate:0 0}
+.spatial-scene:not([data-phase="0"]) .scene-request{opacity:.45;transform:translate(-50%,-6px) scale(.97)}
+.spatial-scene[data-phase="1"] .central-agent{transform:translate(-50%,-50%) scale(1.06)}
+/* Connect */
+.spatial-scene[data-phase="2"] .wire,.spatial-scene[data-phase="3"] .wire{opacity:.75;stroke-dashoffset:0}
+.spatial-scene[data-phase="2"] .orbit-node{border-color:var(--subtle);background:var(--raised)}
+.spatial-scene[data-phase="2"] .scene-code{opacity:1;transform:translate(-50%,0)}
+/* Deliver (resting state) */
+.spatial-scene[data-phase="3"] .orbit-node{opacity:.6}
+.spatial-scene[data-phase="3"] .scene-request{opacity:.3}
+.spatial-scene[data-phase="3"] .central-agent{transform:translate(-50%,-50%) scale(.9)}
+.spatial-scene[data-phase="3"] .scene-product{opacity:1;transform:translate(-50%,-50%) scale(1)}
+.scene-replay{position:absolute;z-index:6;right:14px;bottom:12px;display:inline-flex;align-items:center;gap:5px;padding:5px 9px;border:1px solid var(--border);border-radius:999px;background:var(--card);color:var(--muted);font-size:10px;font-weight:700;letter-spacing:.04em;transition:color .2s,border-color .2s}
+.scene-replay:hover{color:var(--text);border-color:var(--subtle)}
+@media(max-width:767px){.spatial-scene[data-phase] .orbit-ai{translate:0 0}.spatial-scene .scene-footer{padding-right:70px;justify-content:flex-start}.spatial-scene .scene-footer i{width:12px}}
+@media(prefers-reduced-motion:reduce){.spatial-scene *{transition:none!important}.scene-replay{display:none}}

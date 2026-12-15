@@ -1,5 +1,5 @@
 import { createElement, useEffect, useRef, useState } from 'react'
-import { ArrowRight, ArrowUpRight, Check, Code2, Copy, Github, Mail, Menu, Moon, Sun, X } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, Check, Code2, Copy, RotateCcw, Github, Mail, Menu, Moon, Sun, X } from 'lucide-react'
 import { SiJavascript, SiTypescript, SiExpress, SiReact, SiNextdotjs, SiNodedotjs, SiNestjs, SiMongodb, SiPostgresql, SiFlutter, SiPython } from 'react-icons/si'
 import mayfordScreenshot from './assets/mayford-about-desktop.png'
 import mayfordTrainingScreenshot from './assets/mayford-training.png'
@@ -145,23 +145,40 @@ function ProjectPreview({ project: { kind, status, screenshot, title, liveUrl } 
   </BrowserFrame>
   return <BrowserFrame address={address} label={status}>{screenshot ? <img src={screenshot} alt={`${title} screenshot`} loading="lazy"/> : <MediaPlaceholder label="Screenshot to be added" todo={`add screenshot (${kind}Screenshot in App.jsx)`}/>}</BrowserFrame>
 }
+const HERO_PHASES = [
+  { step: 'Request', label: 'Request received', agent: 'Listening' },
+  { step: 'Architect', label: 'Architecture mapped', agent: 'Mapping' },
+  { step: 'Connect', label: 'Systems connected', agent: 'Connecting' },
+  { step: 'Deliver', label: 'Product delivered', agent: 'Delivered' },
+]
+const HERO_STEP_MS = 720 // 4 phases ≈ 3s including the final transition, then it rests
 function HeroVisual() {
-  return <div className="agent-visual spatial-scene" aria-label="AI agent spatially orchestrates an application architecture, then assembles it into a client management dashboard">
-    <div className="scene-head"><span className="scene-title"><i/> AUTONOMOUS BUILD</span><span className="scene-phase" aria-hidden="true">{['Request received', 'Architecture mapped', 'Systems connected', 'Product delivered'].map(label => <b key={label}>{label}</b>)}</span></div>
-    <div className="scene-stage">
+  const last = HERO_PHASES.length - 1
+  const [phase, setPhase] = useState(() => prefersReducedMotion() ? last : 0)
+  const [run, setRun] = useState(0)
+  useEffect(() => {
+    if (prefersReducedMotion()) return // initial state is already the final frame
+    const timers = HERO_PHASES.slice(1).map((_, i) => setTimeout(() => setPhase(i + 1), HERO_STEP_MS * (i + 1)))
+    return () => timers.forEach(clearTimeout)
+  }, [run])
+  const current = HERO_PHASES[phase]
+  return <div className="agent-visual spatial-scene" data-phase={phase} role="img" aria-label="Illustration: an AI agent maps an application architecture, connects its systems, then assembles a client management dashboard with sample data">
+    <div className="scene-head"><span className="scene-title"><i/> AUTONOMOUS BUILD</span><span className="scene-phase" aria-hidden="true"><b key={current.label}>{current.label}</b></span></div>
+    <div className="scene-stage" aria-hidden="true">
       <div className="scene-request"><small>CLIENT BRIEF</small><strong>Automate my client pipeline.</strong><span>CRM · qualification · follow-up</span></div>
-      <svg className="scene-wiring" viewBox="0 0 600 340" preserveAspectRatio="none" aria-hidden="true"><path className="wire w1" d="M300 170 C220 130 160 92 92 80"/><path className="wire w2" d="M300 170 C380 130 440 92 508 80"/><path className="wire w3" d="M300 170 C215 200 150 245 98 270"/><path className="wire w4" d="M300 170 C385 200 450 245 502 270"/><path className="wire w5" d="M300 170 C300 220 300 260 300 315"/><circle className="packet pk1" r="3"><animateMotion dur="2.4s" repeatCount="indefinite" path="M300 170 C220 130 160 92 92 80"/></circle><circle className="packet pk2" r="3"><animateMotion dur="2.8s" repeatCount="indefinite" path="M300 170 C380 130 440 92 508 80"/></circle><circle className="packet pk3" r="3"><animateMotion dur="2.6s" repeatCount="indefinite" path="M300 170 C215 200 150 245 98 270"/></circle><circle className="packet pk4" r="3"><animateMotion dur="3s" repeatCount="indefinite" path="M300 170 C385 200 450 245 502 270"/></circle></svg>
+      <svg className="scene-wiring" viewBox="0 0 600 340" preserveAspectRatio="none"><path className="wire w1" d="M300 170 C220 130 160 92 92 80"/><path className="wire w2" d="M300 170 C380 130 440 92 508 80"/><path className="wire w3" d="M300 170 C215 200 150 245 98 270"/><path className="wire w4" d="M300 170 C385 200 450 245 502 270"/><path className="wire w5" d="M300 170 C300 220 300 260 300 315"/></svg>
       <div className="agent-orbit orbit-one"/><div className="agent-orbit orbit-two"/>
-      <div className="central-agent"><div className="agent-halo"/><span className="agent-sigil">A<span>✳</span></span><small>ORCHESTRATOR</small><b className="agent-thinking">ANALYZING</b></div>
+      <div className="central-agent"><div className="agent-halo"/><span className="agent-sigil">A<span>✳</span></span><small>ORCHESTRATOR</small><b className="agent-thinking">{current.agent.toUpperCase()}</b></div>
       <div className="orbit-node orbit-frontend"><b>Frontend</b><small>React interface</small></div>
       <div className="orbit-node orbit-backend"><b>Backend API</b><small>NestJS services</small></div>
       <div className="orbit-node orbit-database"><b>Database</b><small>Client records</small></div>
       <div className="orbit-node orbit-ai"><b>AI + Workflow</b><small>Qualify · follow up</small></div>
       <div className="orbit-node orbit-services"><b>Services</b><small>Email · calendar</small></div>
-      <div className="scene-code"><span>BUILD PLAN <i>GENERATING</i></span><code>lead → qualify → save → follow up</code></div>
-      <div className="scene-product"><div className="product-top"><b>CLIENTS</b><span className="sample-badge">Sample data</span><span aria-hidden="true">⌕ &nbsp; ＋</span></div><div className="product-kpis"><span><small>CLIENTS</small><b>248</b></span><span><small>ACTIVE LEADS</small><b>18</b></span></div><div className="product-row"><i/> <span>Northstar Studio<small>Qualified · Follow-up scheduled</small></span><b>↗</b></div><div className="product-row"><i/> <span>Fieldwork Co.<small>New inquiry · AI reviewed</small></span><b>↗</b></div></div>
+      <div className="scene-code"><span>BUILD PLAN <i>READY</i></span><code>lead → qualify → save → follow up</code></div>
+      <div className="scene-product"><div className="product-top"><b>CLIENTS</b><span className="sample-badge">Sample data</span><span>⌕ &nbsp; ＋</span></div><div className="product-kpis"><span><small>CLIENTS</small><b>248</b></span><span><small>ACTIVE LEADS</small><b>18</b></span></div><div className="product-row"><i/> <span>Northstar Studio<small>Qualified · Follow-up scheduled</small></span><b>↗</b></div><div className="product-row"><i/> <span>Fieldwork Co.<small>New inquiry · AI reviewed</small></span><b>↗</b></div></div>
     </div>
-    <div className="scene-footer"><span>REQUEST</span><i/><span>ARCHITECT</span><i/><span>CONNECT</span><i/><span>DELIVER</span></div>
+    <div className="scene-footer" aria-hidden="true">{HERO_PHASES.map(({ step }, i) => <span key={step} className={i === phase ? 'is-current' : i < phase ? 'is-done' : undefined}>{i > 0 && <i/>}{step.toUpperCase()}</span>)}</div>
+    <button type="button" className="scene-replay" onClick={() => { setPhase(0); setRun(r => r + 1) }} aria-label="Replay the build animation"><RotateCcw size={13} aria-hidden="true"/> Replay</button>
   </div>
 }
 function App() {
