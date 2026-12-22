@@ -27,16 +27,6 @@ const codeJudgeScreenshot = null // TODO(code-judge): add a screenshot
 // gallery: optional screenshots shown in the details panel; { todo } entries are visible placeholder slots.
 const projects = [
   {
-    group: 'professional', tags: ['mobile', 'backend', 'ai'],
-    kind: 'dispatch', title: 'Dispatch: Freight Operations Platform', label: 'Professional · RedFox Dispatch',
-    description: 'A Flutter app for Android and web, backed by a NestJS API and PostgreSQL, that connects truck drivers and fleet owners for day-to-day freight operations.',
-    stack: ['Flutter', 'NestJS', 'PostgreSQL', 'Render', 'Neon'],
-    screenshot: dispatchScreenshot, liveUrl: '', githubUrl: '',
-    goal: 'Replace phone calls and paperwork between drivers and fleet owners with one app for loads, tracking and documents.',
-    did: 'As the sole developer at RedFox Dispatch, built driver and fleet-owner accounts, load posting and bidding, live tracking with shareable links, document uploads, and an AI dispatch assistant, using a Flutter app (Android and web) and a NestJS API.',
-    outcome: 'Running on Android and web, with the backend on Render and the database on Neon PostgreSQL. Also includes an industry social feed, recruitment listings, factoring submissions, compliance tracking, corridor messaging and dashboards.',
-  },
-  {
     group: 'professional', tags: ['backend', 'web'],
     kind: 'qrmadeeasy', title: 'QRMadeEasy', label: 'Professional · Verdant Soft',
     description: 'QR code generator with dynamic codes, scan analytics and Free/Basic/Premium plans.',
@@ -59,6 +49,16 @@ const projects = [
       { src: qrCreate, width: 1200, height: 510, alt: 'QRMadeEasy Create QR Code form, with premium-only customisation fields marked by crown icons', caption: 'Plan limits / premium customisation' },
       { src: qrReport, width: 1200, height: 716, alt: 'QRMadeEasy PDF dashboard report exported from the analytics dashboard', caption: 'PDF dashboard report' },
     ],
+  },
+  {
+    group: 'professional', tags: ['mobile', 'backend', 'ai'],
+    kind: 'dispatch', title: 'Dispatch: Freight Operations Platform', label: 'Professional · RedFox Dispatch',
+    description: 'A Flutter app for Android and web, backed by a NestJS API and PostgreSQL, that connects truck drivers and fleet owners for day-to-day freight operations.',
+    stack: ['Flutter', 'NestJS', 'PostgreSQL', 'Render', 'Neon'],
+    screenshot: dispatchScreenshot, liveUrl: '', githubUrl: '',
+    goal: 'Replace phone calls and paperwork between drivers and fleet owners with one app for loads, tracking and documents.',
+    did: 'As the sole developer at RedFox Dispatch, built driver and fleet-owner accounts, load posting and bidding, live tracking with shareable links, document uploads, and an AI dispatch assistant, using a Flutter app (Android and web) and a NestJS API.',
+    outcome: 'Running on Android and web, with the backend on Render and the database on Neon PostgreSQL. Also includes an industry social feed, recruitment listings, factoring submissions, compliance tracking, corridor messaging and dashboards.',
   },
   {
     group: 'professional', tags: ['web'],
