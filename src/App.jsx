@@ -5,10 +5,15 @@ import { SiJavascript, SiTypescript, SiExpress, SiReact, SiNextdotjs, SiNodedotj
 // Screenshots are 1200×833 WebP (re-encoded from 1440×1000 PNGs); the frame crops them to 16:9.
 import mayfordScreenshot from './assets/mayford-about-desktop.webp'
 import hexaScreenshot from './assets/hexa-assessment.webp'
-// QRMadeEasy: public pages of qrmadeasy.com only (no login), captured with headless Chrome.
+// QRMadeEasy: home, features and mobile are public pages of qrmadeasy.com captured with headless Chrome;
+// the logged-in screens and the PDF report come from my own records (account email cropped out).
 import qrHome from './assets/projects/qrmadeasy/qrmadeasy-home.webp'
 import qrFeatures from './assets/projects/qrmadeasy/qrmadeasy-features.webp'
 import qrMobile from './assets/projects/qrmadeasy/qrmadeasy-mobile.webp'
+import qrDashboard from './assets/projects/qrmadeasy/qrmadeasy-dashboard.webp'
+import qrDetail from './assets/projects/qrmadeasy/qrmadeasy-qr-detail.webp'
+import qrCreate from './assets/projects/qrmadeasy/qrmadeasy-create-premium.webp'
+import qrReport from './assets/projects/qrmadeasy/qrmadeasy-pdf-report.webp'
 
 // Project media. Drop files into src/assets and import them here; empty slots show a visible TODO.
 // TODO(media): Dispatch screenshot, once RedFox Dispatch gives permission to show screens.
@@ -45,14 +50,14 @@ const projects = [
       'Built the analytics: total, unique and repeat scans; scans by day, device, QR code and country/city; country filtering; and PDF dashboard and QR-listing reports.',
       'Implemented plan-based limits enforced in the backend: QR quotas (Free 10, Basic 50, Premium unlimited) and premium customisation checks for colour, text and logo, plus a reusable plan guard (Free < Basic < Premium).',
     ],
-    outcome: 'Live at qrmadeasy.com. I worked on it during my internship at Verdant Soft and no longer maintain the live site.',
     gallery: [
       { src: qrHome, width: 1200, height: 750, alt: 'QRMadeEasy homepage with QR code generator form', caption: 'Homepage generator' },
       { src: qrFeatures, width: 1200, height: 512, alt: 'QRMadeEasy features page: easy to use, customisable, analytics and tracking, dynamic QR codes', caption: 'Features' },
       { src: qrMobile, width: 780, height: 1688, alt: 'QRMadeEasy QR code generator on a mobile screen', caption: 'Mobile generator' },
-      // TODO(media): both screens are behind a login; add them from your own records.
-      { todo: 'screenshot: scan analytics dashboard', caption: 'Scan analytics dashboard' },
-      { todo: 'screenshot: plan limits / premium customisation', caption: 'Plan limits / premium customisation' },
+      { src: qrDashboard, width: 1200, height: 531, alt: 'QRMadeEasy scan analytics dashboard: scans by day, top-performing QR codes, location-based performance and devices breakdown', caption: 'Scan analytics dashboard' },
+      { src: qrDetail, width: 1200, height: 644, alt: 'QRMadeEasy QR code detail page with its settings and per-code scan insights', caption: 'QR code detail with scan insights' },
+      { src: qrCreate, width: 1200, height: 510, alt: 'QRMadeEasy Create QR Code form, with premium-only customisation fields marked by crown icons', caption: 'Plan limits / premium customisation' },
+      { src: qrReport, width: 1200, height: 716, alt: 'QRMadeEasy PDF dashboard report exported from the analytics dashboard', caption: 'PDF dashboard report' },
     ],
   },
   {
@@ -270,7 +275,7 @@ function ProjectCard({ project: p, index, total, featured, filteredOut }) {
       <div className={`project-panel-inner${Array.isArray(p.did) ? ' is-stacked' : ''}`}>
         <div><h4>Goal</h4><CopyText text={p.goal}/></div>
         <div><h4>What I did</h4>{Array.isArray(p.did) ? <ul className="panel-list">{p.did.map(item => <li key={item}>{item}</li>)}</ul> : <CopyText text={p.did}/>}</div>
-        <div><h4>Outcome</h4><CopyText text={p.outcome}/>{p.outcomeLink && <a className="panel-link" href={p.outcomeLink[1]} target="_blank" rel="noreferrer">{p.outcomeLink[0]} <ArrowUpRight size={14}/></a>}</div>
+        {p.outcome && <div><h4>Outcome</h4><CopyText text={p.outcome}/>{p.outcomeLink && <a className="panel-link" href={p.outcomeLink[1]} target="_blank" rel="noreferrer">{p.outcomeLink[0]} <ArrowUpRight size={14}/></a>}</div>}
         {p.gallery && <ProjectGallery title={p.title} items={p.gallery}/>}
       </div>
     </div>
