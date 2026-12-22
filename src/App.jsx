@@ -7,34 +7,52 @@ import mayfordScreenshot from './assets/mayford-about-desktop.webp'
 import hexaScreenshot from './assets/hexa-assessment.webp'
 
 // Project media. Drop files into src/assets and import them here; empty slots show a visible TODO.
-const dispatchScreenshot = null // TODO(media): add a Dispatch screenshot, e.g. import dispatchScreenshot from './assets/dispatch.webp'
-const socialScreenshot = null // TODO(media): add a Social Media Platform screenshot
+// TODO(media): Dispatch screenshot, once RedFox Dispatch gives permission to show screens.
+const dispatchScreenshot = null
+const qrScreenshot = null // TODO(media): add a QRMadeEasy screenshot
+const socialScreenshot = null // TODO(media): add a Social Media App screenshot
+const codeJudgeScreenshot = null // TODO(code-judge): add a screenshot
 
+// group: which sub-section the card sits in. tags: which filter chips match it (web, mobile, backend, ai).
 // Live/GitHub buttons render only when the URL is non-empty.
-// Copy that starts with "TODO:" renders as a visible placeholder.
+// Copy that starts with "TODO" renders as a visible placeholder.
 const projects = [
   {
-    kind: 'dispatch', title: 'Dispatch: Freight Operations Platform', label: 'Own product · in progress',
+    group: 'professional', tags: ['mobile', 'backend', 'ai'],
+    kind: 'dispatch', title: 'Dispatch: Freight Operations Platform', label: 'Professional · RedFox Dispatch',
     description: 'A Flutter app for Android and web, backed by a NestJS API and PostgreSQL, that connects truck drivers and fleet owners for day-to-day freight operations.',
     stack: ['Flutter', 'NestJS', 'PostgreSQL', 'Render', 'Neon'],
     screenshot: dispatchScreenshot, liveUrl: '', githubUrl: '',
     goal: 'Replace phone calls and paperwork between drivers and fleet owners with one app for loads, tracking and documents.',
-    did: 'Built solo as the full-stack developer: driver and fleet-owner accounts, load posting and bidding, live tracking with shareable links, document uploads, and an AI dispatch assistant, using a Flutter app (Android and web) and a NestJS API.',
+    did: 'As the sole developer at RedFox Dispatch, built driver and fleet-owner accounts, load posting and bidding, live tracking with shareable links, document uploads, and an AI dispatch assistant, using a Flutter app (Android and web) and a NestJS API.',
     outcome: 'Running on Android and web, with the backend on Render and the database on Neon PostgreSQL. Also includes an industry social feed, recruitment listings, factoring submissions, compliance tracking, corridor messaging and dashboards.',
   },
   {
-    kind: 'social', title: 'Social Media Platform', label: 'Own product',
-    description: 'A full-stack social app with real-time messaging, media uploads and JWT authentication.',
-    stack: ['React', 'NestJS', 'MongoDB', 'WebSockets'],
-    screenshot: socialScreenshot,
-    liveUrl: '', // TODO(link): add the live URL
-    githubUrl: '', // TODO(link): add the GitHub URL
-    goal: 'Build a complete social app to practise real-time systems end to end.',
-    did: 'Built the full stack: real-time messaging, media uploads and JWT authentication, deployed to production.',
-    outcome: 'TODO: add the live link and one real screenshot.',
+    group: 'professional', tags: ['backend', 'web'],
+    kind: 'qrmadeeasy', title: 'QRMadeEasy', label: 'Professional · Verdant Soft',
+    description: 'QR code generator with dynamic codes and scan analytics.',
+    stack: ['NestJS', 'Prisma', 'PostgreSQL'],
+    screenshot: qrScreenshot, liveUrl: 'https://www.qrmadeasy.com/', githubUrl: '',
+    goal: 'Show customers how and where their QR codes are scanned, and limit features by plan.',
+    did: "Built the scan analytics: a tracking redirect that records each scan's device, location and time before redirecting, plus plan-based limits (QR quotas and premium customisation) enforced in the backend.",
+    outcome: 'Live at qrmadeasy.com.',
   },
   {
-    kind: 'hexa', title: 'Hexa AI', label: 'Internship assessment',
+    group: 'professional', tags: ['web'],
+    kind: 'mayford', title: 'Mayford Engineering', label: 'Professional · Verdant Soft (client site)',
+    description: 'Responsive About and Case Studies sections, plus Training pages and their content for an industrial consulting website.',
+    stack: ['Responsive UI', 'Content', 'Frontend'],
+    screenshot: mayfordScreenshot, screenshotAlt: 'Mayford Engineering Consulting About page', screenshotLabel: 'Actual website screenshot',
+    liveUrl: 'https://www.mayfordeng.com/about', githubUrl: '',
+    goal: 'An industrial consultancy needed structured pages that make its work and training easier to explore.',
+    did: 'Built responsive About and Case Studies sections, and the Training section with its content, learning formats, calendar, and individual program pages.',
+    outcome: 'Live on mayfordeng.com.',
+    outcomeLink: ['Training overview', 'https://www.mayfordeng.com/training'],
+  },
+  // TODO(hexa-wording): confirm whether Hexa AI was an internship assessment or production pages, then update the copy below.
+  {
+    group: 'professional', tags: ['web'],
+    kind: 'hexa', title: 'Hexa AI', label: 'Professional · Verdant Soft',
     description: 'A frontend assignment completed during my internship on my own GitHub account, with product, careers, privacy, and contact pages.',
     stack: ['Next.js', 'TypeScript', 'React'],
     screenshot: hexaScreenshot, screenshotAlt: 'Hexa AI frontend assessment homepage', screenshotLabel: 'Actual assessment screenshot',
@@ -44,15 +62,24 @@ const projects = [
     outcome: "Internship assessment build. The live link is my demo, not the company's product.",
   },
   {
-    kind: 'mayford', title: 'Mayford Engineering', label: 'Client website · contributor',
-    description: 'Responsive About and Case Studies sections, plus Training pages and their content for an industrial consulting website.',
-    stack: ['Responsive UI', 'Content', 'Frontend'],
-    screenshot: mayfordScreenshot, screenshotAlt: 'Mayford Engineering Consulting About page', screenshotLabel: 'Actual website screenshot',
-    liveUrl: 'https://www.mayfordeng.com/about', githubUrl: '',
-    goal: 'An industrial consultancy needed structured pages that make its work and training easier to explore.',
-    did: 'Built responsive About and Case Studies sections, and the Training section with its content, learning formats, calendar, and individual program pages.',
-    outcome: 'Live on mayfordeng.com.',
-    outcomeLink: ['Training overview', 'https://www.mayfordeng.com/training'],
+    group: 'personal', tags: ['mobile', 'backend'],
+    kind: 'social', title: 'Social Media App', label: 'Personal project',
+    description: 'A social app with real-time messaging, media uploads and JWT authentication.',
+    stack: ['React Native', 'NestJS', 'MongoDB', 'WebSockets'],
+    screenshot: socialScreenshot, liveUrl: '', githubUrl: '',
+    goal: 'Build a complete social app to practise real-time systems end to end.',
+    did: 'Built the full stack: real-time messaging, media uploads and JWT authentication, deployed to production.',
+    outcome: 'Backend deployed; the app is a personal project and not launched.',
+  },
+  {
+    group: 'personal', tags: ['backend', 'web'],
+    kind: 'codejudge', title: 'Online Code Judge (Violet Nexus)', label: 'University project',
+    description: 'TODO(code-judge): add a one-line description.',
+    stack: ['TODO(code-judge): stack'],
+    screenshot: codeJudgeScreenshot, liveUrl: '', githubUrl: '',
+    goal: 'TODO(code-judge): what was the project for?',
+    did: 'TODO(code-judge): what did you build?',
+    outcome: 'TODO(code-judge): outcome, grade or link.',
   },
 ]
 // Ordered by the work already shown in Projects; the last item is the proof line.
@@ -186,8 +213,9 @@ function MediaPlaceholder({ todo }) {
   return <div className="media-placeholder" role="img" aria-label={`Placeholder: ${todo}`}><span>TODO</span><small>{todo}</small></div>
 }
 // Project copy: strings that start with "TODO:" render as visible placeholders.
+const isTodo = text => text.startsWith('TODO')
 function CopyText({ text }) {
-  return text.startsWith('TODO:') ? <p className="todo-text">{text}</p> : <p>{text}</p>
+  return isTodo(text) ? <p className="todo-text">{text}</p> : <p>{text}</p>
 }
 function BrowserFrame({ address, label, children }) {
   return <div className="project-preview browser-frame">
@@ -199,20 +227,20 @@ function BrowserFrame({ address, label, children }) {
 const hostOf = url => { try { return new URL(url).host } catch { return '' } }
 function ProjectPreview({ project: { kind, title, screenshot, screenshotAlt, screenshotLabel, liveUrl } }) {
   return <BrowserFrame address={hostOf(liveUrl) || `${kind} · preview`} label={screenshot ? screenshotLabel : undefined}>
-    {screenshot ? <img src={screenshot} alt={screenshotAlt ?? `${title} screenshot`} width="1200" height="833" loading="lazy" decoding="async"/> : <MediaPlaceholder todo={`add a ${title.split(':')[0]} screenshot`}/>}
+    {screenshot ? <img src={screenshot} alt={screenshotAlt ?? `${title} screenshot`} width="1200" height="833" loading="lazy" decoding="async"/> : <MediaPlaceholder todo={`screenshot: ${title.split(':')[0]}`}/>}
   </BrowserFrame>
 }
-function ProjectCard({ project: p, index, total }) {
+function ProjectCard({ project: p, index, total, featured, filteredOut }) {
   const [open, setOpen] = useState(false)
-  const panelId = `project-${index + 1}-details`
-  return <article className={index === 0 ? 'project-card featured' : 'project-card'}>
+  const panelId = `project-${p.kind}-details`
+  return <article className={`project-card${featured ? ' featured' : ''}${filteredOut ? ' is-filtered-out' : ''}`}>
     <ProjectPreview project={p}/>
     <div className="project-details">
       <div className="project-meta"><span className="project-label">{p.label}</span><span>{counter(index, total)}</span></div>
       <h3>{p.title}</h3>
-      <p>{p.description}</p>
+      <CopyText text={p.description}/>
       <div className="project-bottom">
-        <div className="tags">{p.stack.map(s => <span key={s}>{s}</span>)}</div>
+        <div className="tags">{p.stack.map(s => <span key={s} className={isTodo(s) ? 'todo-chip' : undefined}>{s}</span>)}</div>
         <div className="project-links">
           <button type="button" className="details-toggle" aria-expanded={open} aria-controls={panelId} onClick={() => setOpen(v => !v)}>{open ? 'Hide details' : 'Details'} <ChevronDown size={16} aria-hidden="true"/></button>
           {p.liveUrl && <a className="live-link" href={p.liveUrl} target="_blank" rel="noreferrer" aria-label={`View ${p.title} live (opens in a new tab)`}>Live <ArrowUpRight size={16}/></a>}
@@ -228,6 +256,33 @@ function ProjectCard({ project: p, index, total }) {
       </div>
     </div>
   </article>
+}
+const PROJECT_FILTERS = [['all', 'All'], ['web', 'Web'], ['mobile', 'Mobile'], ['backend', 'Backend'], ['ai', 'AI']]
+const PROJECT_GROUPS = [['professional', 'Professional work'], ['personal', 'Personal & university projects']]
+// Filter chips + two sub-sections. Cards are numbered within their own sub-section;
+// a sub-section with no matching cards hides its heading too.
+function ProjectsSection() {
+  const [filter, setFilter] = useState('all')
+  const [filtered, setFiltered] = useState(false) // enables the fade-in only after the first filter click
+  const matches = p => filter === 'all' || p.tags.includes(filter)
+  const shown = projects.filter(matches).length
+  const choose = key => { setFilter(key); setFiltered(true) }
+  return <>
+    <div className="project-filters" role="group" aria-label="Filter projects by type">
+      {PROJECT_FILTERS.map(([key, label]) => <button key={key} type="button" className="filter-chip" aria-pressed={filter === key} onClick={() => choose(key)}>{label}</button>)}
+    </div>
+    <p className="visually-hidden" aria-live="polite">{filtered ? `Showing ${shown} of ${projects.length} projects` : ''}</p>
+    {PROJECT_GROUPS.map(([group, heading]) => {
+      const items = projects.filter(p => p.group === group)
+      const visible = items.filter(matches).length
+      return <div className="project-group" key={group} hidden={!visible}>
+        <h3 className="project-group-title">{heading}</h3>
+        <div className="project-grid" data-filtered={filtered || undefined}>
+          {items.map((p, i) => <ProjectCard key={p.kind} project={p} index={i} total={items.length} featured={group === 'professional' && i === 0} filteredOut={!matches(p)}/>)}
+        </div>
+      </div>
+    })}
+  </>
 }
 const HERO_PHASES = [
   { step: 'Request', label: 'Request received', agent: 'Listening' },
@@ -380,7 +435,7 @@ function App() {
     <header className="site-header"><div className="container nav-inner"><a className="brand" href="#home" onClick={() => setMenuOpen(false)}>AM<span>.</span> <small>Abdul Moied</small></a><nav className={menuOpen ? 'nav-links open' : 'nav-links'} aria-label="Main navigation">{['Projects','Services','About','Contact'].map(item => <a href={`#${item.toLowerCase()}`} key={item} onClick={() => setMenuOpen(false)}>{item}</a>)}</nav><div className="nav-actions"><button className="theme-toggle" type="button" onClick={toggleTheme} aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'} title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}>{theme === 'dark' ? <Moon size={18}/> : <Sun size={18}/>}</button><a className="button header-cta" href="#contact">Hire Me <ArrowUpRight size={16}/></a><button className="menu-button" type="button" aria-label={menuOpen ? 'Close menu' : 'Open menu'} aria-expanded={menuOpen} onClick={() => setMenuOpen(v => !v)}>{menuOpen ? <X/> : <Menu/>}</button></div></div></header>
     <main id="main">
       <section className="hero section" id="home"><div className="container hero-grid"><div className="hero-copy"><div className="eyebrow"><i/> AVAILABLE FOR PROJECTS · REMOTE</div><h1>I build business apps, dashboards and <span className="accent-text">AI&#8209;powered tools</span> for growing businesses.</h1><p>Full-stack developer working across React, Next.js, NestJS and Flutter, from the first brief to a product people use every day.</p><div className="hero-actions"><a className="button" href="#projects">View My Work <ArrowRight size={18}/></a><a className="button button-outline" href="#contact">Let's Work Together <ArrowUpRight size={18}/></a></div><div className="hero-footnote">Lahore, Pakistan · UTC+5 · working remotely</div></div><HeroVisual/></div></section>
-      <section className="section section-alt" id="projects"><div className="container"><div className="section-heading"><div><div className="kicker">SELECTED WORK</div><h2>Proof is in the <span>projects.</span></h2></div><p>A selection of products and websites I've built or contributed to.</p></div><div className="project-grid">{projects.map((p, index) => <ProjectCard key={p.title} project={p} index={index} total={projects.length}/>)}</div></div></section>
+      <section className="section section-alt" id="projects"><div className="container"><div className="section-heading"><div><div className="kicker">SELECTED WORK</div><h2>Proof is in the <span>projects.</span></h2></div><p>A selection of products and websites I've built or contributed to.</p></div><ProjectsSection/></div></section>
       <section className="section" id="services"><div className="container"><div className="section-heading"><div><div className="kicker">WHAT I DO</div><h2>Solutions built around <span>your business.</span></h2></div><p>Ordered by the work I can already show you.</p></div><div className="service-grid">{services.map(([title,body,proof])=><article className="service-card" key={title}><div className="service-icon"><Code2 size={24}/></div><h3>{title}</h3><p>{body}</p><p className="service-proof">{proof}</p></article>)}</div></div></section>
       <section className="section section-alt" id="about"><div className="container about-grid"><div><div className="kicker">ABOUT ME</div><h2>One developer.<br/><span>The whole picture.</span></h2><p>I'm Abdul Moied, a Full-Stack Developer who enjoys turning complicated requirements into clear, reliable applications. I work across frontend, backend, and mobile development, with a particular interest in real-time systems.</p><p>I'm currently building Dispatch on my own, a freight platform connecting truck drivers and fleet owners, with Flutter, NestJS and PostgreSQL. I've also shipped production frontend work for client websites. I like working closely with founders and small teams, understanding the problem, and seeing the solution through to delivery.</p><a className="text-link" href="mailto:abdulmoid648@gmail.com">Tell me about your project <ArrowRight size={18}/></a></div><div className="expertise"><div className="expertise-heading">TECHNOLOGIES & EXPERTISE <span>◈</span></div><div className="skills-grid">{skills.map(([name,Icon])=><div className="skill" key={name}>{createElement(Icon, { size: 22 })}<span>{name}</span></div>)}</div><div className="education">✓ &nbsp; BS Computer Science · Riphah International University · expected 2027</div></div></div></section>
       <section className="section"><div className="container"><div className="kicker">HOW I WORK</div><h2>A clear path from <span>idea to launch.</span></h2><ol className="process-grid" ref={processRef}>{process.map(([title,body])=><li className="process-step" key={title}><h3>{title}</h3><p>{body}</p></li>)}</ol></div></section>
