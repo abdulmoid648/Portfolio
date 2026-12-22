@@ -378,3 +378,19 @@ ol.process-grid{list-style:none;padding:0;margin-bottom:0}
 .site .project-card.is-filtered-out{opacity:0;display:none}
 @starting-style{.site .project-grid[data-filtered] .project-card{opacity:0}}
 .tags .todo-chip{border:1px dashed var(--subtle);background:transparent;font-family:ui-monospace,monospace}
+
+/* Details panel: bullet list + screenshot gallery strip */
+.panel-list{margin:0;padding-left:16px;color:var(--muted);font-size:13px;line-height:1.65}
+.panel-list li+li{margin-top:6px}
+.project-gallery{grid-column:1/-1;min-width:0;padding:18px 0 24px;border-top:1px solid var(--border)}
+.gallery-strip{display:flex;gap:12px;margin:0;padding:0 0 8px;list-style:none;overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-x:contain}
+.gallery-strip:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:8px}
+.gallery-strip li{flex:none;scroll-snap-align:start}
+.gallery-strip figure{margin:0}
+.gallery-strip a{display:block;border-radius:8px}
+.gallery-strip img{display:block;height:140px;width:auto;border:1px solid var(--border);border-radius:8px;background:var(--raised)}
+.gallery-strip .media-placeholder{width:200px;height:140px;min-height:0;border-radius:8px}
+.gallery-strip figcaption{margin-top:6px;color:var(--subtle);font-size:11px;font-weight:700}
+/* A bulleted "What I did" is too long for a third of a card: stack the panel sections full width. */
+.project-panel-inner.is-stacked{grid-template-columns:1fr}
+.project-panel-inner.is-stacked>div+div{border-top-style:dashed}

@@ -5,17 +5,21 @@ import { SiJavascript, SiTypescript, SiExpress, SiReact, SiNextdotjs, SiNodedotj
 // Screenshots are 1200×833 WebP (re-encoded from 1440×1000 PNGs); the frame crops them to 16:9.
 import mayfordScreenshot from './assets/mayford-about-desktop.webp'
 import hexaScreenshot from './assets/hexa-assessment.webp'
+// QRMadeEasy: public pages of qrmadeasy.com only (no login), captured with headless Chrome.
+import qrHome from './assets/projects/qrmadeasy/qrmadeasy-home.webp'
+import qrFeatures from './assets/projects/qrmadeasy/qrmadeasy-features.webp'
+import qrMobile from './assets/projects/qrmadeasy/qrmadeasy-mobile.webp'
 
 // Project media. Drop files into src/assets and import them here; empty slots show a visible TODO.
 // TODO(media): Dispatch screenshot, once RedFox Dispatch gives permission to show screens.
 const dispatchScreenshot = null
-const qrScreenshot = null // TODO(media): add a QRMadeEasy screenshot
 const socialScreenshot = null // TODO(media): add a Social Media App screenshot
 const codeJudgeScreenshot = null // TODO(code-judge): add a screenshot
 
 // group: which sub-section the card sits in. tags: which filter chips match it (web, mobile, backend, ai).
 // Live/GitHub buttons render only when the URL is non-empty.
-// Copy that starts with "TODO" renders as a visible placeholder.
+// Copy that starts with "TODO" renders as a visible placeholder. `did` may be a list of bullets.
+// gallery: optional screenshots shown in the details panel; { todo } entries are visible placeholder slots.
 const projects = [
   {
     group: 'professional', tags: ['mobile', 'backend', 'ai'],
@@ -30,12 +34,26 @@ const projects = [
   {
     group: 'professional', tags: ['backend', 'web'],
     kind: 'qrmadeeasy', title: 'QRMadeEasy', label: 'Professional · Verdant Soft',
-    description: 'QR code generator with dynamic codes and scan analytics.',
-    stack: ['NestJS', 'Prisma', 'PostgreSQL'],
-    screenshot: qrScreenshot, liveUrl: 'https://www.qrmadeasy.com/', githubUrl: '',
-    goal: 'Show customers how and where their QR codes are scanned, and limit features by plan.',
-    did: "Built the scan analytics: a tracking redirect that records each scan's device, location and time before redirecting, plus plan-based limits (QR quotas and premium customisation) enforced in the backend.",
-    outcome: 'Live at qrmadeasy.com.',
+    description: 'QR code generator with dynamic codes, scan analytics and Free/Basic/Premium plans.',
+    stack: ['NestJS', 'Prisma', 'PostgreSQL', 'REST API'],
+    screenshot: qrHome, screenshotSize: [1200, 750], screenshotAlt: 'QRMadeEasy homepage with QR code generator form', screenshotLabel: 'Actual website screenshot',
+    liveUrl: 'https://www.qrmadeasy.com/', githubUrl: '',
+    goal: 'Let businesses see how, when and where their QR codes are scanned, and unlock features by plan.',
+    did: [
+      'Built scan tracking: each QR code points to a redirect endpoint that checks the code exists, is active and not expired, then redirects the visitor to the original link.',
+      'Recorded every scan in PostgreSQL via Prisma: time, device and OS (parsed from the user-agent), IP address and approximate location (country, city, coordinates) from IP geolocation, with 24-hour caching of lookups.',
+      'Built the analytics: total, unique and repeat scans; scans by day, device, QR code and country/city; country filtering; and PDF dashboard and QR-listing reports.',
+      'Implemented plan-based limits enforced in the backend: QR quotas (Free 10, Basic 50, Premium unlimited) and premium customisation checks for colour, text and logo, plus a reusable plan guard (Free < Basic < Premium).',
+    ],
+    outcome: 'Live at qrmadeasy.com. I worked on it during my internship at Verdant Soft and no longer maintain the live site.',
+    gallery: [
+      { src: qrHome, width: 1200, height: 750, alt: 'QRMadeEasy homepage with QR code generator form', caption: 'Homepage generator' },
+      { src: qrFeatures, width: 1200, height: 512, alt: 'QRMadeEasy features page: easy to use, customisable, analytics and tracking, dynamic QR codes', caption: 'Features' },
+      { src: qrMobile, width: 780, height: 1688, alt: 'QRMadeEasy QR code generator on a mobile screen', caption: 'Mobile generator' },
+      // TODO(media): both screens are behind a login; add them from your own records.
+      { todo: 'screenshot: scan analytics dashboard', caption: 'Scan analytics dashboard' },
+      { todo: 'screenshot: plan limits / premium customisation', caption: 'Plan limits / premium customisation' },
+    ],
   },
   {
     group: 'professional', tags: ['web'],
@@ -225,9 +243,9 @@ function BrowserFrame({ address, label, children }) {
   </div>
 }
 const hostOf = url => { try { return new URL(url).host } catch { return '' } }
-function ProjectPreview({ project: { kind, title, screenshot, screenshotAlt, screenshotLabel, liveUrl } }) {
+function ProjectPreview({ project: { kind, title, screenshot, screenshotSize = [1200, 833], screenshotAlt, screenshotLabel, liveUrl } }) {
   return <BrowserFrame address={hostOf(liveUrl) || `${kind} · preview`} label={screenshot ? screenshotLabel : undefined}>
-    {screenshot ? <img src={screenshot} alt={screenshotAlt ?? `${title} screenshot`} width="1200" height="833" loading="lazy" decoding="async"/> : <MediaPlaceholder todo={`screenshot: ${title.split(':')[0]}`}/>}
+    {screenshot ? <img src={screenshot} alt={screenshotAlt ?? `${title} screenshot`} width={screenshotSize[0]} height={screenshotSize[1]} loading="lazy" decoding="async"/> : <MediaPlaceholder todo={`screenshot: ${title.split(':')[0]}`}/>}
   </BrowserFrame>
 }
 function ProjectCard({ project: p, index, total, featured, filteredOut }) {
@@ -249,13 +267,28 @@ function ProjectCard({ project: p, index, total, featured, filteredOut }) {
       </div>
     </div>
     <div className="project-panel" id={panelId} data-open={open} inert={!open}>
-      <div className="project-panel-inner">
+      <div className={`project-panel-inner${Array.isArray(p.did) ? ' is-stacked' : ''}`}>
         <div><h4>Goal</h4><CopyText text={p.goal}/></div>
-        <div><h4>What I did</h4><CopyText text={p.did}/></div>
+        <div><h4>What I did</h4>{Array.isArray(p.did) ? <ul className="panel-list">{p.did.map(item => <li key={item}>{item}</li>)}</ul> : <CopyText text={p.did}/>}</div>
         <div><h4>Outcome</h4><CopyText text={p.outcome}/>{p.outcomeLink && <a className="panel-link" href={p.outcomeLink[1]} target="_blank" rel="noreferrer">{p.outcomeLink[0]} <ArrowUpRight size={14}/></a>}</div>
+        {p.gallery && <ProjectGallery title={p.title} items={p.gallery}/>}
       </div>
     </div>
   </article>
+}
+// Small screenshot strip inside a details panel: scrolls sideways (snap) on narrow screens.
+// Each image opens full size in a new tab.
+function ProjectGallery({ title, items }) {
+  return <div className="project-gallery"><h4>Screenshots</h4>
+    <ul className="gallery-strip" tabIndex={0} aria-label={`${title} screenshots`}>
+      {items.map(item => <li key={item.caption}><figure>
+        {item.src
+          ? <a href={item.src} target="_blank" rel="noreferrer" aria-label={`${item.caption}: open full size (new tab)`}><img src={item.src} alt={item.alt} width={item.width} height={item.height} loading="lazy" decoding="async"/></a>
+          : <MediaPlaceholder todo={item.todo}/>}
+        <figcaption>{item.caption}</figcaption>
+      </figure></li>)}
+    </ul>
+  </div>
 }
 const PROJECT_FILTERS = [['all', 'All'], ['web', 'Web'], ['mobile', 'Mobile'], ['backend', 'Backend'], ['ai', 'AI']]
 const PROJECT_GROUPS = [['professional', 'Professional work'], ['personal', 'Personal & university projects']]
