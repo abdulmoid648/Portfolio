@@ -1,6 +1,7 @@
 import { createElement, useEffect, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { ArrowRight, ArrowUpRight, Check, ChevronDown, Code2, Copy, Github, Mail, Menu, Moon, Sun, X } from 'lucide-react'
+import { FaLinkedin } from 'react-icons/fa'
 import { SiJavascript, SiTypescript, SiExpress, SiReact, SiNextdotjs, SiNodedotjs, SiNestjs, SiMongodb, SiPostgresql, SiFlutter, SiPython } from 'react-icons/si'
 // Screenshots are 1200×833 WebP (re-encoded from 1440×1000 PNGs); the frame crops them to 16:9.
 import mayfordScreenshot from './assets/mayford-about-desktop.webp'
@@ -15,17 +16,18 @@ import qrDetail from './assets/projects/qrmadeasy/qrmadeasy-qr-detail.webp'
 import qrCreate from './assets/projects/qrmadeasy/qrmadeasy-create-premium.webp'
 import qrReport from './assets/projects/qrmadeasy/qrmadeasy-pdf-report.webp'
 
-// Project media. Drop files into src/assets and import them here; empty slots show a visible TODO.
-// TODO(media): Dispatch screenshot, once RedFox Dispatch gives permission to show screens.
+// Project media. Drop files into src/assets and import them here. A card with no image simply shows no media.
+// TODO(media): Dispatch screenshots (phone + web dashboard), once RedFox Dispatch gives permission. Add them to `shots` below.
 const dispatchScreenshot = null
 const socialScreenshot = null // TODO(media): add a Social Media App screenshot
 const codeJudgeScreenshot = null // TODO(code-judge): add a screenshot
 
 // group: which sub-section the card sits in. tags: which filter chips match it (web, mobile, backend, ai).
 // Live/GitHub buttons render only when the URL is non-empty.
-// Copy that starts with "TODO" renders as a visible placeholder. `did` may be a list of bullets.
+// `did` may be a list of bullets. draft: true keeps a card off the page until its details are filled in.
+// shots: up to two images shown full width with a lightbox (phone first, then web); shotsCaption goes under them.
 // gallery: optional screenshots shown in the details panel; { todo } entries are visible placeholder slots.
-const projects = [
+const projectData = [
   {
     group: 'professional', tags: ['backend', 'web'],
     kind: 'qrmadeeasy', title: 'QRMadeEasy', label: 'Professional · Verdant Soft',
@@ -52,10 +54,12 @@ const projects = [
   },
   {
     group: 'professional', tags: ['mobile', 'backend', 'ai'],
-    kind: 'dispatch', title: 'Dispatch: Freight Operations Platform', label: 'Professional · RedFox Dispatch',
+    kind: 'dispatch', title: 'Dispatch: Freight Operations Platform', label: 'Professional · RedFox Dispatch', tag: 'Solo autonomous build',
     description: 'A Flutter app for Android and web, backed by a NestJS API and PostgreSQL, that connects truck drivers and fleet owners for day-to-day freight operations.',
     stack: ['Flutter', 'NestJS', 'PostgreSQL', 'Render', 'Neon'],
     screenshot: dispatchScreenshot, liveUrl: '', githubUrl: '',
+    // e.g. shots: [{ src: dispatchPhone, width: 780, height: 1688, alt: 'Dispatch driver app on Android' }, { src: dispatchWeb, width: 1200, height: 750, alt: 'Dispatch fleet-owner dashboard on the web' }]
+    shots: [], shotsCaption: 'Driver app + fleet-owner dashboard, live tracking',
     goal: 'Replace phone calls and paperwork between drivers and fleet owners with one app for loads, tracking and documents.',
     did: 'As the sole developer at RedFox Dispatch, built driver and fleet-owner accounts, load posting and bidding, live tracking with shareable links, document uploads, and an AI dispatch assistant, using a Flutter app (Android and web) and a NestJS API.',
     outcome: 'Running on Android and web, with the backend on Render and the database on Neon PostgreSQL. Also includes an industry social feed, recruitment listings, factoring submissions, compliance tracking, corridor messaging and dashboards.',
@@ -96,6 +100,7 @@ const projects = [
   },
   {
     group: 'personal', tags: ['backend', 'web'],
+    draft: true, // TODO(code-judge): fill in the fields below, then remove this line to show the card.
     kind: 'codejudge', title: 'Online Code Judge (Violet Nexus)', label: 'University project',
     description: 'TODO(code-judge): add a one-line description.',
     stack: ['TODO(code-judge): stack'],
@@ -105,12 +110,13 @@ const projects = [
     outcome: 'TODO(code-judge): outcome, grade or link.',
   },
 ]
+const projects = projectData.filter(p => !p.draft)
 // Ordered by the work already shown in Projects; the last item is the proof line.
 const services = [
   ['Custom Business Applications', 'Dashboards, dispatch tools, and internal systems shaped around how your team works.', 'Shown: Dispatch'],
   ['Full-Stack Web Development', 'Complete web products, from the interface to APIs and databases.', 'Shown: Social platform, Hexa AI'],
   ['Flutter Mobile Apps', 'Cross-platform mobile apps connected to the systems behind your business.', 'Shown: Dispatch (Android and web)'],
-  ['E-commerce Development', 'Clear shopping experiences and integrations that help businesses sell online.', 'Case study coming soon'],
+  ['E-commerce Development', 'Clear shopping experiences and integrations that help businesses sell online.', 'Available on request'],
 ]
 const skills = [
   ['JavaScript', SiJavascript], ['TypeScript', SiTypescript], ['React', SiReact], ['Next.js', SiNextdotjs],
@@ -124,6 +130,9 @@ const process = [
   ['Launch', 'Deploy, hand over, and stay available for fixes.'],
 ]
 const EMAIL = 'abdulmoid648@gmail.com'
+const GITHUB_URL = 'https://github.com/abdulmoid648'
+const LINKEDIN_URL = 'https://www.linkedin.com/in/abdul-moied-farooq-0639b8304/'
+const EXTERNAL = { target: '_blank', rel: 'noopener noreferrer' }
 async function copyText(text) {
   try {
     await navigator.clipboard.writeText(text)
@@ -231,11 +240,11 @@ function InquiryForm() {
 const counter = (index, total) => `${String(index + 1).padStart(2, '0')} / ${String(total).padStart(2, '0')}`
 const prefersReducedMotion = () => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
-// Empty media slot with a visible TODO, so missing content is obvious.
+// Empty media slot with a visible TODO (only used for gallery entries marked { todo }).
 function MediaPlaceholder({ todo }) {
   return <div className="media-placeholder" role="img" aria-label={`Placeholder: ${todo}`}><span>TODO</span><small>{todo}</small></div>
 }
-// Project copy: strings that start with "TODO:" render as visible placeholders.
+// Project copy: strings that start with "TODO" render as visible placeholders (draft cards are hidden, so none ship).
 const isTodo = text => text.startsWith('TODO')
 function CopyText({ text }) {
   return isTodo(text) ? <p className="todo-text">{text}</p> : <p>{text}</p>
@@ -249,25 +258,48 @@ function BrowserFrame({ address, label, children }) {
 }
 const hostOf = url => { try { return new URL(url).host } catch { return '' } }
 function ProjectPreview({ project: { kind, title, screenshot, screenshotSize = [1200, 833], screenshotAlt, screenshotLabel, liveUrl } }) {
-  return <BrowserFrame address={hostOf(liveUrl) || `${kind} · preview`} label={screenshot ? screenshotLabel : undefined}>
-    {screenshot ? <img src={screenshot} alt={screenshotAlt ?? `${title} screenshot`} width={screenshotSize[0]} height={screenshotSize[1]} loading="lazy" decoding="async"/> : <MediaPlaceholder todo={`screenshot: ${title.split(':')[0]}`}/>}
+  return <BrowserFrame address={hostOf(liveUrl) || `${kind} · preview`} label={screenshotLabel}>
+    <img src={screenshot} alt={screenshotAlt ?? `${title} screenshot`} width={screenshotSize[0]} height={screenshotSize[1]} loading="lazy" decoding="async"/>
   </BrowserFrame>
+}
+// One or two screenshots across the card (phone first, then web), each opening in a lightbox.
+// The lightbox is a native <dialog>: Esc closes it and focus returns to the image button.
+function ProjectShots({ title, shots, caption }) {
+  const dialogRef = useRef(null)
+  const [active, setActive] = useState(null)
+  const show = index => { setActive(index); dialogRef.current?.showModal() }
+  const close = () => dialogRef.current?.close()
+  const current = active === null ? null : shots[active]
+  return <figure className={`project-shots${shots.length > 1 ? ' is-pair' : ''}`}>
+    <div className="shots-row">
+      {shots.map((shot, i) => <button type="button" key={shot.src} className={`shot${shot.height > shot.width ? ' is-phone' : ''}`} onClick={() => show(i)} aria-label={`${shot.alt}: view larger`}>
+        <img src={shot.src} alt={shot.alt} width={shot.width} height={shot.height} loading="lazy" decoding="async"/>
+      </button>)}
+    </div>
+    {caption && <figcaption>{caption}</figcaption>}
+    <dialog className="lightbox" ref={dialogRef} aria-label={`${title} screenshot`} onClose={() => setActive(null)} onClick={e => { if (e.target === e.currentTarget) close() }}>
+      {current && <img src={current.src} alt={current.alt} width={current.width} height={current.height}/>}
+      <button type="button" className="lightbox-close" onClick={close} aria-label="Close screenshot"><X size={20}/></button>
+    </dialog>
+  </figure>
 }
 function ProjectCard({ project: p, index, total, featured, filteredOut }) {
   const [open, setOpen] = useState(false)
   const panelId = `project-${p.kind}-details`
-  return <article className={`project-card${featured ? ' featured' : ''}${filteredOut ? ' is-filtered-out' : ''}`}>
-    <ProjectPreview project={p}/>
+  const media = p.shots?.length ? <ProjectShots title={p.title} shots={p.shots} caption={p.shotsCaption}/> : p.screenshot ? <ProjectPreview project={p}/> : null
+  return <article className={`project-card${featured ? ' featured' : ''}${media ? '' : ' no-media'}${filteredOut ? ' is-filtered-out' : ''}`}>
+    {media}
     <div className="project-details">
       <div className="project-meta"><span className="project-label">{p.label}</span><span>{counter(index, total)}</span></div>
       <h3>{p.title}</h3>
+      {p.tag && <span className="project-tag">{p.tag}</span>}
       <CopyText text={p.description}/>
       <div className="project-bottom">
         <div className="tags">{p.stack.map(s => <span key={s} className={isTodo(s) ? 'todo-chip' : undefined}>{s}</span>)}</div>
         <div className="project-links">
           <button type="button" className="details-toggle" aria-expanded={open} aria-controls={panelId} onClick={() => setOpen(v => !v)}>{open ? 'Hide details' : 'Details'} <ChevronDown size={16} aria-hidden="true"/></button>
-          {p.liveUrl && <a className="live-link" href={p.liveUrl} target="_blank" rel="noreferrer" aria-label={`View ${p.title} live (opens in a new tab)`}>Live <ArrowUpRight size={16}/></a>}
-          {p.githubUrl && <a href={p.githubUrl} target="_blank" rel="noreferrer" aria-label={`View ${p.title} source on GitHub (opens in a new tab)`}><Github size={15}/> GitHub</a>}
+          {p.liveUrl && <a className="live-link" href={p.liveUrl} target="_blank" rel="noopener noreferrer" aria-label={`View ${p.title} live (opens in a new tab)`}>Live <ArrowUpRight size={16}/></a>}
+          {p.githubUrl && <a href={p.githubUrl} target="_blank" rel="noopener noreferrer" aria-label={`View ${p.title} source on GitHub (opens in a new tab)`}><Github size={15}/> GitHub</a>}
         </div>
       </div>
     </div>
@@ -275,7 +307,7 @@ function ProjectCard({ project: p, index, total, featured, filteredOut }) {
       <div className={`project-panel-inner${Array.isArray(p.did) ? ' is-stacked' : ''}`}>
         <div><h4>Goal</h4><CopyText text={p.goal}/></div>
         <div><h4>What I did</h4>{Array.isArray(p.did) ? <ul className="panel-list">{p.did.map(item => <li key={item}>{item}</li>)}</ul> : <CopyText text={p.did}/>}</div>
-        {p.outcome && <div><h4>Outcome</h4><CopyText text={p.outcome}/>{p.outcomeLink && <a className="panel-link" href={p.outcomeLink[1]} target="_blank" rel="noreferrer">{p.outcomeLink[0]} <ArrowUpRight size={14}/></a>}</div>}
+        {p.outcome && <div><h4>Outcome</h4><CopyText text={p.outcome}/>{p.outcomeLink && <a className="panel-link" href={p.outcomeLink[1]} target="_blank" rel="noopener noreferrer">{p.outcomeLink[0]} <ArrowUpRight size={14}/></a>}</div>}
         {p.gallery && <ProjectGallery title={p.title} items={p.gallery}/>}
       </div>
     </div>
@@ -288,7 +320,7 @@ function ProjectGallery({ title, items }) {
     <ul className="gallery-strip" tabIndex={0} aria-label={`${title} screenshots`}>
       {items.map(item => <li key={item.caption}><figure>
         {item.src
-          ? <a href={item.src} target="_blank" rel="noreferrer" aria-label={`${item.caption}: open full size (new tab)`}><img src={item.src} alt={item.alt} width={item.width} height={item.height} loading="lazy" decoding="async"/></a>
+          ? <a href={item.src} target="_blank" rel="noopener noreferrer" aria-label={`${item.caption}: open full size (new tab)`}><img src={item.src} alt={item.alt} width={item.width} height={item.height} loading="lazy" decoding="async"/></a>
           : <MediaPlaceholder todo={item.todo}/>}
         <figcaption>{item.caption}</figcaption>
       </figure></li>)}
@@ -341,7 +373,7 @@ function HeroVisual() {
   const current = HERO_PHASES[phase]
   const lit = step => (phase === step ? ' is-lit' : '') // light up the nodes that belong to the current step
   return <div className="agent-visual spatial-scene" data-phase={phase} role="img" aria-label="Illustration: an AI agent maps an application architecture, connects its systems, then assembles a dispatch dashboard with sample data">
-    <div className="scene-head"><span className="scene-title"><i/> AUTONOMOUS BUILD</span><span className="scene-phase" aria-hidden="true"><b className="scene-pill is-current" key={current.label}>{current.label}</b></span></div>
+    <div className="scene-head"><span className="scene-phase" aria-hidden="true"><b className="scene-pill is-current" key={current.label}>{current.label}</b></span></div>
     <div className="scene-stage" aria-hidden="true">
       <div className={`scene-request${lit(0)}`}><small>CLIENT BRIEF</small><strong>Automate my dispatch desk.</strong><span>loads · tracking · follow-up</span></div>
       <svg className="scene-wiring" viewBox="0 0 600 340" preserveAspectRatio="none"><path className="wire w1" d="M300 170 C220 130 160 92 92 80"/><path className="wire w2" d="M300 170 C380 130 440 92 508 80"/><path className="wire w3" d="M300 170 C215 200 150 245 98 270"/><path className="wire w4" d="M300 170 C385 200 450 245 502 270"/><path className="wire w5" d="M300 170 C300 220 300 260 300 315"/></svg>
@@ -423,6 +455,14 @@ function useProcessProgress(listRef) {
     return () => { cancel(); cancelAnimationFrame(frame); window.removeEventListener('scroll', schedule); window.removeEventListener('resize', schedule) }
   }, [listRef])
 }
+// Email, GitHub and LinkedIn as icon links (header bar on wider screens, inside the menu on phones).
+function ContactIcons({ className }) {
+  return <div className={className}>
+    <a className="nav-icon" href={`mailto:${EMAIL}`} aria-label={`Email ${EMAIL}`} title="Email"><Mail size={17}/></a>
+    <a className="nav-icon" href={GITHUB_URL} {...EXTERNAL} aria-label="GitHub profile (opens in a new tab)" title="GitHub"><Github size={17}/></a>
+    <a className="nav-icon" href={LINKEDIN_URL} {...EXTERNAL} aria-label="LinkedIn profile (opens in a new tab)" title="LinkedIn"><FaLinkedin size={17}/></a>
+  </div>
+}
 function App() {
   const siteRef = useRef(null)
   const processRef = useRef(null)
@@ -470,14 +510,14 @@ function App() {
   return <div className="site" data-theme={theme} ref={siteRef}>
     <a className="skip-link" href="#main">Skip to content</a>
     <div className="horizon-glow" aria-hidden="true" ref={glowRef}/>
-    <header className="site-header"><div className="container nav-inner"><a className="brand" href="#home" onClick={() => setMenuOpen(false)}>AM<span>.</span> <small>Abdul Moied</small></a><nav className={menuOpen ? 'nav-links open' : 'nav-links'} aria-label="Main navigation">{['Projects','Services','About','Contact'].map(item => <a href={`#${item.toLowerCase()}`} key={item} onClick={() => setMenuOpen(false)}>{item}</a>)}</nav><div className="nav-actions"><button className="theme-toggle" type="button" onClick={toggleTheme} aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'} title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}>{theme === 'dark' ? <Moon size={18}/> : <Sun size={18}/>}</button><a className="button header-cta" href="#contact">Hire Me <ArrowUpRight size={16}/></a><button className="menu-button" type="button" aria-label={menuOpen ? 'Close menu' : 'Open menu'} aria-expanded={menuOpen} onClick={() => setMenuOpen(v => !v)}>{menuOpen ? <X/> : <Menu/>}</button></div></div></header>
+    <header className="site-header"><div className="container nav-inner"><a className="brand" href="#home" onClick={() => setMenuOpen(false)}>AM<span>.</span> <small>Abdul Moied</small></a><nav className={menuOpen ? 'nav-links open' : 'nav-links'} aria-label="Main navigation">{['Projects','Services','About','Contact'].map(item => <a href={`#${item.toLowerCase()}`} key={item} onClick={() => setMenuOpen(false)}>{item}</a>)}<ContactIcons className="nav-social-menu"/></nav><div className="nav-actions"><ContactIcons className="nav-social"/><button className="theme-toggle" type="button" onClick={toggleTheme} aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'} title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}>{theme === 'dark' ? <Moon size={18}/> : <Sun size={18}/>}</button><a className="button header-cta" href="#contact">Hire Me <ArrowUpRight size={16}/></a><button className="menu-button" type="button" aria-label={menuOpen ? 'Close menu' : 'Open menu'} aria-expanded={menuOpen} onClick={() => setMenuOpen(v => !v)}>{menuOpen ? <X/> : <Menu/>}</button></div></div></header>
     <main id="main">
-      <section className="hero section" id="home"><div className="container hero-grid"><div className="hero-copy"><div className="eyebrow"><i/> AVAILABLE FOR PROJECTS · REMOTE</div><h1>I build business apps, dashboards and <span className="accent-text">AI&#8209;powered tools</span> for growing businesses.</h1><p>Full-stack developer working across React, Next.js, NestJS and Flutter, from the first brief to a product people use every day.</p><div className="hero-actions"><a className="button" href="#projects">View My Work <ArrowRight size={18}/></a><a className="button button-outline" href="#contact">Let's Work Together <ArrowUpRight size={18}/></a></div><div className="hero-footnote">Lahore, Pakistan · UTC+5 · working remotely</div></div><HeroVisual/></div></section>
+      <section className="hero section" id="home"><div className="container hero-grid"><div className="hero-copy"><div className="eyebrow"><i/> AVAILABLE FOR PROJECTS · REMOTE</div><h1>I build business apps, dashboards and <span className="accent-text">AI&#8209;powered tools</span> for growing businesses.</h1><p>Full-stack developer working across React, Next.js, NestJS and Flutter, from the first brief to a product people use every day.</p><div className="hero-actions"><a className="button" href="#projects">View My Work <ArrowRight size={18}/></a><a className="button button-outline" href="#contact">Let's Work Together <ArrowUpRight size={18}/></a></div><div className="hero-footnote">Lahore, Pakistan · UTC+5 · working remotely</div><ul className="hero-contact" aria-label="Contact links"><li><a href={`mailto:${EMAIL}`}><Mail size={14} aria-hidden="true"/>Email</a></li><li><a href={GITHUB_URL} {...EXTERNAL}><Github size={14} aria-hidden="true"/>GitHub</a></li><li><a href={LINKEDIN_URL} {...EXTERNAL}><FaLinkedin size={14} aria-hidden="true"/>LinkedIn</a></li></ul></div><HeroVisual/></div></section>
       <section className="section section-alt" id="projects"><div className="container"><div className="section-heading"><div><div className="kicker">SELECTED WORK</div><h2>Proof is in the <span>projects.</span></h2></div><p>A selection of products and websites I've built or contributed to.</p></div><ProjectsSection/></div></section>
       <section className="section" id="services"><div className="container"><div className="section-heading"><div><div className="kicker">WHAT I DO</div><h2>Solutions built around <span>your business.</span></h2></div><p>Ordered by the work I can already show you.</p></div><div className="service-grid">{services.map(([title,body,proof])=><article className="service-card" key={title}><div className="service-icon"><Code2 size={24}/></div><h3>{title}</h3><p>{body}</p><p className="service-proof">{proof}</p></article>)}</div></div></section>
       <section className="section section-alt" id="about"><div className="container about-grid"><div><div className="kicker">ABOUT ME</div><h2>One developer.<br/><span>The whole picture.</span></h2><p>I'm Abdul Moied, a Full-Stack Developer who enjoys turning complicated requirements into clear, reliable applications. I work across frontend, backend, and mobile development, with a particular interest in real-time systems.</p><p>I'm currently building Dispatch on my own, a freight platform connecting truck drivers and fleet owners, with Flutter, NestJS and PostgreSQL. I've also shipped production frontend work for client websites. I like working closely with founders and small teams, understanding the problem, and seeing the solution through to delivery.</p><a className="text-link" href="mailto:abdulmoid648@gmail.com">Tell me about your project <ArrowRight size={18}/></a></div><div className="expertise"><div className="expertise-heading">TECHNOLOGIES & EXPERTISE <span>◈</span></div><div className="skills-grid">{skills.map(([name,Icon])=><div className="skill" key={name}>{createElement(Icon, { size: 22 })}<span>{name}</span></div>)}</div><div className="education">✓ &nbsp; BS Computer Science · Riphah International University · expected 2027</div></div></div></section>
       <section className="section"><div className="container"><div className="kicker">HOW I WORK</div><h2>A clear path from <span>idea to launch.</span></h2><ol className="process-grid" ref={processRef}>{process.map(([title,body])=><li className="process-step" key={title}><h3>{title}</h3><p>{body}</p></li>)}</ol></div></section>
-      <section className="section contact-section" id="contact"><div className="container contact-panel"><div className="contact-intro"><div className="kicker">LET'S CONNECT</div><h2>Have a Project in Mind?<br/><span>Let's Build It.</span></h2><p>Tell me what you're working on. I reply within one working day and quote a fixed price per project.</p><div className="contact-links"><div className="contact-email"><a href={`mailto:${EMAIL}`}><Mail size={20}/><span><small>EMAIL</small>{EMAIL}</span></a><CopyEmailButton/></div><a href="https://www.linkedin.com/in/abdul-moied-farooq-0639b8304/" target="_blank" rel="noreferrer"><ArrowUpRight size={20}/><span><small>CONNECT</small>LinkedIn</span><ArrowUpRight size={18}/></a><a href="https://github.com/abdulmoid648" target="_blank" rel="noreferrer"><Github size={20}/><span><small>SEE MY CODE</small>GitHub</span><ArrowUpRight size={18}/></a></div></div><InquiryForm/></div></section>
+      <section className="section contact-section" id="contact"><div className="container contact-panel"><div className="contact-intro"><div className="kicker">LET'S CONNECT</div><h2>Have a Project in Mind?<br/><span>Let's Build It.</span></h2><p>Tell me what you're working on. I reply within one working day and quote a fixed price per project.</p><div className="contact-links"><div className="contact-email"><a href={`mailto:${EMAIL}`}><Mail size={20}/><span><small>EMAIL</small>{EMAIL}</span></a><CopyEmailButton/></div><a href={LINKEDIN_URL} {...EXTERNAL}><ArrowUpRight size={20}/><span><small>CONNECT</small>LinkedIn</span><ArrowUpRight size={18}/></a><a href={GITHUB_URL} {...EXTERNAL}><Github size={20}/><span><small>SEE MY CODE</small>GitHub</span><ArrowUpRight size={18}/></a></div></div><div className="contact-form-col"><p className="contact-direct">Prefer email? <a href={`mailto:${EMAIL}`}>{EMAIL}</a> · <a href={GITHUB_URL} {...EXTERNAL}>GitHub</a> · <a href={LINKEDIN_URL} {...EXTERNAL}>LinkedIn</a></p><InquiryForm/></div></div></section>
       
     </main><footer><div className="container footer-inner"><span className="brand">AM<span>.</span></span><span>© {new Date().getFullYear()} Abdul Moied. Open to remote projects · Lahore, Pakistan (UTC+5)</span><a href="#home">Back to top ↑</a></div></footer>
   </div>

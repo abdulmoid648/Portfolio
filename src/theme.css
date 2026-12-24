@@ -394,3 +394,42 @@ ol.process-grid{list-style:none;padding:0;margin-bottom:0}
 /* A bulleted "What I did" is too long for a third of a card: stack the panel sections full width. */
 .project-panel-inner.is-stacked{grid-template-columns:1fr}
 .project-panel-inner.is-stacked>div+div{border-top-style:dashed}
+
+/* Contact links: header icons, hero row, "Prefer email?" line */
+.nav-social{display:flex;gap:6px}
+.nav-social-menu{display:none}
+.nav-icon{width:36px;height:36px;display:grid;place-items:center;border:1px solid var(--border);border-radius:8px;background:var(--card);color:var(--muted);transition:color .2s,background .2s}
+.nav-icon:hover{color:var(--text);background:var(--raised)}
+@media(max-width:480px){
+  .nav-social{display:none}
+  .nav-links.open .nav-social-menu{display:flex;gap:8px;padding:12px 13px 4px;border-top:1px solid var(--border);margin-top:6px}
+  .nav-links .nav-social-menu .nav-icon{padding:0;width:40px;height:40px}
+}
+.hero-contact{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0;padding:0;list-style:none}
+.hero-contact a{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border:1px solid var(--border);border-radius:999px;color:var(--muted);font-size:12px;font-weight:700;transition:color .2s,border-color .2s}
+.hero-contact a:hover{color:var(--text);border-color:var(--strong)}
+.contact-direct{margin:0 0 22px!important;font-size:13px}
+.contact-direct a{color:var(--text);font-weight:700;border-bottom:1px solid var(--border)}
+.contact-direct a:hover{border-color:var(--text)}
+
+/* Hero diagram: with the title gone, keep the phase pill on the right */
+.scene-phase{margin-left:auto}
+
+/* Small tag next to a project title (Dispatch) */
+.project-tag{display:inline-block;align-self:flex-start;width:fit-content;margin:-4px 0 12px;padding:3px 9px;border:1px solid var(--border);border-radius:999px;color:var(--muted);font-size:11px;font-weight:700;letter-spacing:.04em}
+
+/* Cards without an image: text only, no empty frame */
+.project-card.no-media .project-details{padding-top:28px}
+
+/* Screenshot pair (phone + web) with lightbox */
+.project-shots{margin:20px 20px 0}
+.shots-row{display:grid;gap:12px;align-items:start}
+.project-shots.is-pair .shots-row{grid-template-columns:minmax(0,.4fr) minmax(0,1fr)}
+.shot{display:block;padding:0;border:1px solid var(--border);border-radius:12px;background:var(--raised);box-shadow:0 10px 30px #0003;overflow:hidden;cursor:zoom-in}
+.shot img{display:block;width:100%;height:auto}
+.project-shots figcaption{margin-top:10px;color:var(--subtle);font-size:12px;font-weight:700}
+@container (max-width:520px){.project-shots.is-pair .shots-row{grid-template-columns:1fr}.project-shots{margin:14px 14px 0}.shot.is-phone{width:min(100%,220px);justify-self:center}}
+.lightbox{max-width:min(1200px,92vw);max-height:92vh;padding:0;border:1px solid var(--border);border-radius:12px;background:var(--card);overflow:visible}
+.lightbox::backdrop{background:#000c}
+.lightbox img{display:block;max-width:min(1200px,92vw);max-height:92vh;width:auto;height:auto;border-radius:12px}
+.lightbox-close{position:absolute;top:-14px;right:-14px;width:36px;height:36px;display:grid;place-items:center;border:1px solid var(--border);border-radius:50%;background:var(--card);color:var(--text)}
