@@ -30,7 +30,8 @@ import socialProfile from './assets/projects/social/social-profile.webp'
 const dispatchScreenshot = null
 const codeJudgeScreenshot = null // TODO(code-judge): add a screenshot
 
-// group: which sub-section the card sits in (see PROJECT_GROUPS).
+// group: which sub-section the card sits in (see PROJECT_GROUPS). types: filter tags (web, mobile, fullstack), also shown as a badge.
+// highlights: a muted summary block on the right of a wide card that has no screenshot.
 // Live/GitHub buttons render only when the URL is non-empty.
 // `did` may be a list of bullets. draft: true keeps a card off the page until its details are filled in.
 // shots: images shown across the card with a lightbox; shotsVisible limits how many show in the card (the lightbox has all).
@@ -38,7 +39,8 @@ const codeJudgeScreenshot = null // TODO(code-judge): add a screenshot
 // gallery: optional screenshots shown in the details panel; { todo } entries are visible placeholder slots.
 const projectData = [
   {
-    group: 'building',
+    group: 'building', types: ['fullstack', 'mobile'],
+    highlights: ['Flutter (Android + Web)', 'NestJS API', 'Neon PostgreSQL', 'AI assistant'],
     kind: 'dispatch', title: 'Dispatch: Freight Operations Platform', label: 'Company product · Private / NDA', tag: 'Solo autonomous build',
     description: 'A Flutter app for Android and web, backed by a NestJS API and PostgreSQL, that connects truck drivers and fleet owners for day-to-day freight operations.',
     stack: ['Flutter', 'NestJS', 'PostgreSQL', 'Render', 'Neon'],
@@ -51,7 +53,7 @@ const projectData = [
     outcome: 'Running on Android and web, with the backend on Render and the database on Neon PostgreSQL. Also includes an industry social feed, recruitment listings, factoring submissions, compliance tracking, corridor messaging and dashboards.',
   },
   {
-    group: 'production',
+    group: 'production', types: ['web'],
     kind: 'mayford', title: 'Mayford Engineering', label: 'Professional · Verdant Soft (client site)',
     description: 'Responsive About and Case Studies sections, plus Training pages and their content for an industrial consulting website.',
     stack: ['Responsive UI', 'Content', 'Frontend'],
@@ -63,7 +65,7 @@ const projectData = [
     outcomeLink: ['Training overview', 'https://www.mayfordeng.com/training'],
   },
   {
-    group: 'production',
+    group: 'production', types: ['web'],
     kind: 'qrmadeeasy', title: 'QRMadeEasy', label: 'Professional · Verdant Soft',
     description: 'QR code generator with dynamic codes, scan analytics and Free/Basic/Premium plans.',
     stack: ['NestJS', 'Prisma', 'PostgreSQL', 'REST API'],
@@ -87,7 +89,7 @@ const projectData = [
     ],
   },
   {
-    group: 'internship',
+    group: 'internship', types: ['web'],
     kind: 'hexa', title: 'Hexa AI', label: 'Internship assessment · Verdant Soft',
     description: 'A frontend assignment completed during my internship on my own GitHub account, with product, careers, privacy, and contact pages.',
     stack: ['Next.js', 'TypeScript', 'React'],
@@ -98,7 +100,7 @@ const projectData = [
     outcome: "Internship assessment build. The live link is my demo, not the company's product.",
   },
   {
-    group: 'personal',
+    group: 'personal', types: ['mobile'],
     kind: 'social', title: 'Social Media App', label: 'Personal practice · React Native',
     description: 'A React Native social app built to practice real-time UI, media uploads, and JWT auth flows. Backend runs locally; UI screenshots shown above.',
     stack: ['React Native', 'Node.js', 'MongoDB', 'WebSockets', 'JWT'],
@@ -314,14 +316,14 @@ function ProjectShots({ title, shots, visible = shots.length, caption }) {
     </dialog>
   </figure>
 }
-function ProjectCard({ project: p, index, total, featured, wide }) {
+function ProjectCard({ project: p, index, total, featured, wide, hidden }) {
   const [open, setOpen] = useState(false)
   const panelId = `project-${p.kind}-details`
   const media = p.shots?.length ? <ProjectShots title={p.title} shots={p.shots} visible={p.shotsVisible} caption={p.shotsCaption}/> : p.screenshot ? <ProjectPreview project={p}/> : null
-  return <article className={`project-card${featured ? ' featured' : ''}${wide ? ' wide' : ''}${media ? '' : ' no-media'}`}>
+  return <article className={`project-card${featured ? ' featured' : ''}${wide ? ' wide' : ''}${media ? '' : ' no-media'}`} hidden={hidden}>
     {media}
     <div className="project-details">
-      <div className="project-meta"><span className="project-label">{p.label}</span>{total > 1 && <span>{counter(index, total)}</span>}</div>
+      <div className="project-meta"><div className="project-meta-tags"><span className="project-label">{p.label}</span>{p.types?.length > 0 && <span className="type-badge">{p.types.map(t => TYPE_LABELS[t]).join(' · ')}</span>}</div>{total > 1 && <span>{counter(index, total)}</span>}</div>
       <h3>{p.title}</h3>
       {p.tag && <span className="project-tag">{p.tag}</span>}
       <CopyText text={p.description}/>
@@ -335,6 +337,7 @@ function ProjectCard({ project: p, index, total, featured, wide }) {
         </div>
       </div>
     </div>
+    {wide && !media && p.highlights && <ul className="project-highlights" aria-label={`${p.title} at a glance`}>{p.highlights.map(item => <li key={item}>{item}</li>)}</ul>}
     <div className="project-panel" id={panelId} data-open={open} inert={!open}>
       <div className={`project-panel-inner${Array.isArray(p.did) ? ' is-stacked' : ''}`}>
         <div><h4>Goal</h4><CopyText text={p.goal}/></div>
@@ -365,20 +368,32 @@ const PROJECT_GROUPS = [
   ['internship', 'Internship assessment', 'Training build from my internship.'],
   ['personal', 'Personal & university', 'Side projects and coursework.'],
 ]
-// Four stacked sub-sections. Cards are numbered within a sub-section when it has more than one.
+const TYPE_LABELS = { web: 'Web', mobile: 'Mobile', fullstack: 'Full-Stack' }
+const PROJECT_FILTERS = [['all', 'All'], ['web', 'Web'], ['mobile', 'Mobile'], ['fullstack', 'Full-Stack']]
+// Filter pills + four stacked sub-sections. A card matches when it has the selected type; a sub-section
+// with no matching cards is hidden. Cards keep their numbers (within a sub-section of more than one).
 // A sub-section with a single card spans the full width (side-by-side split when it has one screenshot).
 function ProjectsSection() {
-  return PROJECT_GROUPS.map(([group, heading, intro]) => {
+  const [filter, setFilter] = useState('all')
+  const matches = p => filter === 'all' || (p.types ?? []).includes(filter)
+  const shown = projects.filter(matches).length
+  return <>
+    <div className="project-filters" role="group" aria-label="Filter projects by type">
+      {PROJECT_FILTERS.map(([key, label]) => <button key={key} type="button" className="filter-chip" aria-pressed={filter === key} onClick={() => setFilter(key)}>{label}</button>)}
+    </div>
+    <p className="visually-hidden" aria-live="polite">{filter === 'all' ? '' : `Showing ${shown} of ${projects.length} projects`}</p>
+    {PROJECT_GROUPS.map(([group, heading, intro]) => {
     const items = projects.filter(p => p.group === group)
     if (!items.length) return null
     const solo = items.length === 1
-    return <div className="project-group" key={group}>
+    return <div className="project-group" key={group} hidden={!items.some(matches)}>
       <div className="project-group-head"><h3 className="project-group-title">{heading}</h3><p className="project-group-intro">{intro}</p></div>
       <div className="project-grid">
-        {items.map((p, i) => <ProjectCard key={p.kind} project={p} index={i} total={items.length} wide={solo} featured={solo && Boolean(p.screenshot) && !p.shots?.length}/>)}
+        {items.map((p, i) => <ProjectCard key={p.kind} project={p} index={i} total={items.length} wide={solo} featured={solo && Boolean(p.screenshot) && !p.shots?.length} hidden={!matches(p)}/>)}
       </div>
     </div>
-  })
+    })}
+  </>
 }
 const HERO_PHASES = [
   { step: 'Request', label: 'Request received', agent: 'Listening' },
