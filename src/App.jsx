@@ -16,6 +16,9 @@ import qrDashboard from './assets/projects/qrmadeasy/qrmadeasy-dashboard.webp'
 import qrDetail from './assets/projects/qrmadeasy/qrmadeasy-qr-detail.webp'
 import qrCreate from './assets/projects/qrmadeasy/qrmadeasy-create-premium.webp'
 import qrReport from './assets/projects/qrmadeasy/qrmadeasy-pdf-report.webp'
+// Hero "live proof" thumbnails: 560×350 crops of the Mayford and QRMadeEasy screenshots.
+import mayfordThumb from './assets/projects/hero/mayford-thumb.webp'
+import qrThumb from './assets/projects/hero/qrmadeasy-thumb.webp'
 // Social Media App: screenshots from the local build, cropped to the app screen (no status bar or browser bar),
 // with the dummy email addresses painted out.
 import socialSidebar from './assets/projects/social/social-sidebar.webp'
@@ -395,42 +398,23 @@ function ProjectsSection() {
     })}
   </>
 }
-const HERO_PHASES = [
-  { step: 'Request', label: 'Request received', agent: 'Listening' },
-  { step: 'Architect', label: 'Architecture mapped', agent: 'Mapping' },
-  { step: 'Connect', label: 'Systems connected', agent: 'Connecting' },
-  { step: 'Deliver', label: 'Product delivered', agent: 'Delivered' },
-]
-const HERO_STEP_MS = 750 // per step: 4 steps ≈ 3s, then it rests on the final frame
-function HeroVisual() {
-  const last = HERO_PHASES.length - 1
-  const [phase, setPhase] = useState(() => prefersReducedMotion() ? last : 0)
-  const [run, setRun] = useState(0)
-  useEffect(() => {
-    if (prefersReducedMotion()) return // initial state is already the final frame
-    const timers = HERO_PHASES.slice(1).map((_, i) => setTimeout(() => setPhase(i + 1), HERO_STEP_MS * (i + 1)))
-    return () => timers.forEach(clearTimeout)
-  }, [run])
-  const current = HERO_PHASES[phase]
-  const lit = step => (phase === step ? ' is-lit' : '') // light up the nodes that belong to the current step
-  return <div className="agent-visual spatial-scene" data-phase={phase} role="img" aria-label="Illustration: an AI agent maps an application architecture, connects its systems, then assembles a dispatch dashboard with sample data">
-    <div className="scene-head"><span className="scene-phase" aria-hidden="true"><b className="scene-pill is-current" key={current.label}>{current.label}</b></span></div>
-    <div className="scene-stage" aria-hidden="true">
-      <div className={`scene-request${lit(0)}`}><small>CLIENT BRIEF</small><strong>Automate my dispatch desk.</strong><span>loads · tracking · follow-up</span></div>
-      <svg className="scene-wiring" viewBox="0 0 600 340" preserveAspectRatio="none"><path className="wire w1" d="M300 170 C220 130 160 92 92 80"/><path className="wire w2" d="M300 170 C380 130 440 92 508 80"/><path className="wire w3" d="M300 170 C215 200 150 245 98 270"/><path className="wire w4" d="M300 170 C385 200 450 245 502 270"/><path className="wire w5" d="M300 170 C300 220 300 260 300 315"/></svg>
-      <div className="agent-orbit orbit-one"/><div className="agent-orbit orbit-two"/>
-      <div className="central-agent"><div className="agent-halo"/><span className="agent-sigil">A<span>✳</span></span><small>ORCHESTRATOR</small><b className="agent-thinking">{current.agent.toUpperCase()}</b></div>
-      <div className={`orbit-node orbit-frontend${lit(1)}`}><b>Frontend</b><small>React interface</small></div>
-      <div className={`orbit-node orbit-backend${lit(1)}`}><b>Backend API</b><small>NestJS services</small></div>
-      <div className={`orbit-node orbit-database${lit(1)}`}><b>Database</b><small>Load records</small></div>
-      <div className={`orbit-node orbit-ai${lit(2)}`}><b>AI + Workflow</b><small>Qualify · follow up</small></div>
-      <div className={`orbit-node orbit-services${lit(2)}`}><b>Services</b><small>Email · calendar</small></div>
-      <div className={`scene-code${lit(2)}`}><span>BUILD PLAN <i>READY</i></span><code>load → assign → track → deliver</code></div>
-      <div className={`scene-product${lit(3)}`}><div className="product-top"><b>LOADS</b><span className="sample-badge">Sample data</span><span>⌕ &nbsp; ＋</span></div>{[['Load #1042', 'Driver assigned'], ['Load #1043', 'In transit'], ['New bid', 'Awaiting review']].map(([name, state]) => <div className="product-row" key={name}><i/> <span>{name}<small>{state}</small></span><b>↗</b></div>)}</div>
-    </div>
-    <ol className="scene-footer" aria-hidden="true">{HERO_PHASES.map(({ step }, i) => <li key={step} className={`scene-pill${i === phase ? ' is-current' : i < phase ? ' is-done' : ''}`}>{step}</li>)}</ol>
-    <button type="button" className="scene-replay" onClick={() => { setPhase(0); setRun(r => r + 1) }} aria-label="Replay the build animation"><span aria-hidden="true">↻</span> Replay</button>
-  </div>
+// Hero right side: a static card that links to shipped, live work. No animation, no sample data.
+function LiveProof() {
+  const items = [
+    { name: 'Mayford Engineering', href: 'https://www.mayfordeng.com/', host: 'mayfordeng.com', thumb: mayfordThumb, alt: 'Mayford Engineering website About page' },
+    { name: 'QRMadeEasy', href: 'https://www.qrmadeasy.com/', host: 'qrmadeasy.com', thumb: qrThumb, alt: 'QRMadeEasy homepage with QR code generator' },
+  ]
+  return <aside className="live-proof" aria-label="Shipped work, live">
+    <div className="live-proof-label"><i aria-hidden="true"/>Shipped work · Live</div>
+    <ul className="live-proof-list">
+      {items.map(item => <li key={item.name}><a href={item.href} {...EXTERNAL} aria-label={`${item.name}: ${item.host} (opens in a new tab)`}>
+        <img src={item.thumb} alt={item.alt} width="560" height="350" decoding="async"/>
+        <span className="live-proof-text"><strong>{item.name}</strong><small>{item.host} <ArrowUpRight size={13} aria-hidden="true"/></small></span>
+      </a></li>)}
+    </ul>
+    <p className="live-proof-building">Currently building: <strong>Dispatch</strong> — Company product · UI private</p>
+    <p className="live-proof-meta">Full-stack · Flutter · NestJS · PostgreSQL · Next.js</p>
+  </aside>
 }
 // Run layout-reading setup after the first frame has painted, so it never delays first paint.
 const afterFirstPaint = fn => {
@@ -553,7 +537,7 @@ function App() {
     <div className="horizon-glow" aria-hidden="true" ref={glowRef}/>
     <header className="site-header"><div className="container nav-inner"><a className="brand" href="#home" onClick={() => setMenuOpen(false)}>AM<span>.</span> <small>Abdul Moied</small></a><nav className={menuOpen ? 'nav-links open' : 'nav-links'} aria-label="Main navigation">{['Projects','Services','About','Contact'].map(item => <a href={`#${item.toLowerCase()}`} key={item} onClick={() => setMenuOpen(false)}>{item}</a>)}<ContactIcons className="nav-social-menu"/></nav><div className="nav-actions"><ContactIcons className="nav-social"/><button className="theme-toggle" type="button" onClick={toggleTheme} aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'} title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}>{theme === 'dark' ? <Moon size={18}/> : <Sun size={18}/>}</button><a className="button header-cta" href="#contact">Hire Me <ArrowUpRight size={16}/></a><button className="menu-button" type="button" aria-label={menuOpen ? 'Close menu' : 'Open menu'} aria-expanded={menuOpen} onClick={() => setMenuOpen(v => !v)}>{menuOpen ? <X/> : <Menu/>}</button></div></div></header>
     <main id="main">
-      <section className="hero section" id="home"><div className="container hero-grid"><div className="hero-copy"><div className="eyebrow"><i/> AVAILABLE FOR PROJECTS · REMOTE</div><h1>I build business apps, dashboards and <span className="accent-text">AI&#8209;powered tools</span> for growing businesses.</h1><p>Full-stack developer working across React, Next.js, NestJS and Flutter, from the first brief to a product people use every day.</p><div className="hero-actions"><a className="button" href="#projects">View My Work <ArrowRight size={18}/></a><a className="button button-outline" href="#contact">Let's Work Together <ArrowUpRight size={18}/></a></div><div className="hero-footnote">Lahore, Pakistan · UTC+5 · working remotely</div><ul className="hero-contact" aria-label="Contact links"><li><a href={`mailto:${EMAIL}`}><Mail size={14} aria-hidden="true"/>Email</a></li><li><a href={GITHUB_URL} {...EXTERNAL}><Github size={14} aria-hidden="true"/>GitHub</a></li><li><a href={LINKEDIN_URL} {...EXTERNAL}><FaLinkedin size={14} aria-hidden="true"/>LinkedIn</a></li></ul></div><HeroVisual/></div></section>
+      <section className="hero section" id="home"><div className="container hero-grid"><div className="hero-copy"><div className="eyebrow"><i/> AVAILABLE FOR PROJECTS · REMOTE</div><h1>I build business apps, dashboards and <span className="accent-text">AI&#8209;powered tools</span> for growing businesses.</h1><p>Full-stack developer working across React, Next.js, NestJS and Flutter, from the first brief to a product people use every day.</p><div className="hero-actions"><a className="button" href="#projects">View My Work <ArrowRight size={18}/></a><a className="button button-outline" href="#contact">Let's Work Together <ArrowUpRight size={18}/></a></div><div className="hero-footnote">Lahore, Pakistan · UTC+5 · working remotely</div><ul className="hero-contact" aria-label="Contact links"><li><a href={`mailto:${EMAIL}`}><Mail size={14} aria-hidden="true"/>Email</a></li><li><a href={GITHUB_URL} {...EXTERNAL}><Github size={14} aria-hidden="true"/>GitHub</a></li><li><a href={LINKEDIN_URL} {...EXTERNAL}><FaLinkedin size={14} aria-hidden="true"/>LinkedIn</a></li></ul></div><LiveProof/></div></section>
       <section className="section section-alt" id="projects"><div className="container"><div className="section-heading"><div><div className="kicker">SELECTED WORK</div><h2>Proof is in the <span>projects.</span></h2></div><p>A selection of products and websites I've built or contributed to.</p></div><ProjectsSection/></div></section>
       <section className="section" id="services"><div className="container"><div className="section-heading"><div><div className="kicker">WHAT I DO</div><h2>Solutions built around <span>your business.</span></h2></div><p>Ordered by the work I can already show you.</p></div><div className="service-grid">{services.map(([title,body,proof])=><article className="service-card" key={title}><div className="service-icon"><Code2 size={24}/></div><h3>{title}</h3><p>{body}</p><p className="service-proof">{proof}</p></article>)}</div></div></section>
       <section className="section section-alt" id="about"><div className="container about-grid"><div><div className="kicker">ABOUT ME</div><h2>One developer.<br/><span>The whole picture.</span></h2><p>I'm Abdul Moied, a Full-Stack Developer who enjoys turning complicated requirements into clear, reliable applications. I work across frontend, backend, and mobile development, with a particular interest in real-time systems.</p><p>I'm currently the sole developer on Dispatch, a company-owned freight platform connecting truck drivers and fleet owners, built with Flutter, NestJS and PostgreSQL. I've also shipped production frontend work for client websites. I like working closely with founders and small teams, understanding the problem, and seeing the solution through to delivery.</p><a className="text-link" href="mailto:abdulmoid648@gmail.com">Tell me about your project <ArrowRight size={18}/></a></div><div className="expertise"><div className="expertise-heading">TECHNOLOGIES & EXPERTISE <span>◈</span></div><div className="skills-grid">{skills.map(([name,Icon])=><div className="skill" key={name}>{createElement(Icon, { size: 22 })}<span>{name}</span></div>)}</div><div className="education">✓ &nbsp; BS Computer Science · Riphah International University · expected 2027</div></div></div></section>
