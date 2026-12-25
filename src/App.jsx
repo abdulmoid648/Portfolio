@@ -511,16 +511,12 @@ function useProcessProgress(listRef) {
   }, [listRef])
 }
 // Opening sequence: system blueprint → "AM." monogram → shutters open on the hero.
-// Once per browser session, never with reduced motion; click, Esc, wheel or touch skips to the end.
+// Plays on every page load (never with reduced motion); click, Esc, wheel or touch skips to the end.
 const loadMotionFeatures = () => import('./motionFeatures.js').then(mod => mod.default)
 const SHUTTER_EASE = [0.76, 0, 0.24, 1]
-const INTRO_KEY = 'introPlayed'
 const INTRO_TIMELINE = { mono: 500, open: 1100, hero: 1600, gone: 1700, settled: 2200 }
 const INTRO_NODES = [['UI', 12], ['API', 37], ['DB', 63], ['MOBILE', 88]]
-const shouldPlayIntro = () => {
-  if (typeof window === 'undefined' || prefersReducedMotion()) return false
-  try { return sessionStorage.getItem(INTRO_KEY) !== '1' } catch { return false }
-}
+const shouldPlayIntro = () => typeof window !== 'undefined' && !prefersReducedMotion()
 // Phases: build → mono → open → hero → done. 'skipped' jumps straight to the finished page.
 function useIntro() {
   // Decided once on mount: the timers below must not restart or cancel as the phase advances.
@@ -528,7 +524,6 @@ function useIntro() {
   const [phase, setPhase] = useState(playing ? 'build' : 'done')
   useEffect(() => {
     if (!playing) return
-    try { sessionStorage.setItem(INTRO_KEY, '1') } catch { /* Plays again next visit; harmless. */ }
     const timers = [
       setTimeout(() => setPhase('mono'), INTRO_TIMELINE.mono),
       setTimeout(() => setPhase('open'), INTRO_TIMELINE.open),
