@@ -373,3 +373,24 @@ ol.process-grid{list-style:none;padding:0;margin-bottom:0}
 .site[data-theme=light] .dossier-photo{border-color:var(--border)}
 .dossier-photo img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 35%}
 .dossier-photo::after{content:'';position:absolute;inset:auto 0 0;height:45%;pointer-events:none;background:linear-gradient(transparent,rgba(0,0,0,.15))}
+
+/* How I work: timeline (left) + working terms card (right) */
+.process-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.9fr);gap:56px;align-items:center;margin-top:42px}
+.site .process-layout ol.process-grid{margin-top:0;max-width:none}
+.site .process-step .process-deliverable{display:inline-block;margin:10px 0 0;padding:3px 10px;border:1px solid var(--border);border-radius:999px;color:var(--muted);font-size:12px;font-weight:700}
+.terms-card{padding:28px;border:1px solid var(--border);border-radius:16px;background:var(--card)}
+.terms-label{margin-bottom:8px;color:var(--subtle);font:700 11px 'DM Sans',sans-serif;letter-spacing:.16em;text-transform:uppercase}
+.terms-card ul{margin:0;padding:0;list-style:none}
+.terms-card li{display:flex;align-items:center;gap:14px;padding:16px 0;color:var(--text);font-size:15px;line-height:1.5}
+.terms-card li+li{border-top:1px solid var(--border)}
+.terms-check{width:24px;height:24px;flex:none;display:grid;place-items:center;border:1px solid var(--border);border-radius:50%;color:var(--muted)}
+@media(max-width:767px){.process-layout{grid-template-columns:1fr;gap:36px}.terms-card{padding:22px}.terms-card li{font-size:14px;padding:14px 0}}
+/* Balance: compact steps, and the terms card fills the timeline height with evenly spaced rows */
+@media(min-width:768px){
+  .process-layout{align-items:stretch}
+  .site .process-layout .process-step{padding-bottom:24px}
+  .site .process-layout .process-step:last-child{padding-bottom:0}
+  .terms-card{display:flex;flex-direction:column}
+  .terms-card ul{flex:1;display:flex;flex-direction:column}
+  .terms-card li{flex:1;padding:12px 0}
+}

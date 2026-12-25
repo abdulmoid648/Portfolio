@@ -147,11 +147,19 @@ const skillGroups = [
   ['Backend & Data', [['NestJS', SiNestjs], ['Node.js', SiNodedotjs], ['Express.js', SiExpress], ['PostgreSQL', SiPostgresql], ['MongoDB', SiMongodb]]],
   ['Mobile & AI', [['Flutter', SiFlutter], ['React Native', TbBrandReactNative], ['Python (basic)', SiPython]]],
 ]
+// How I work: [step, description, deliverable]
 const process = [
-  ['Discovery', 'Understand your goals, users, and requirements.'],
-  ['Planning', 'Agree scope, fixed price and timeline.'],
-  ['Build & test', 'Ship small updates you can review every week.'],
-  ['Launch', 'Deploy, hand over, and stay available for fixes.'],
+  ['Discovery', 'Understand your goals, users, and requirements.', 'Feature list & scope'],
+  ['Planning', 'Agree scope, fixed price and timeline.', 'Fixed quote + milestones'],
+  ['Build & test', 'Ship small updates you can review every week.', 'Weekly live preview'],
+  ['Launch', 'Deploy, hand over, and stay available for fixes.', 'Production deploy + handover'],
+]
+const workingTerms = [
+  'Fixed-price quote before build starts',
+  'Weekly reviewable updates (live preview link)',
+  'Full source code & deployment handover',
+  '1-week post-launch fix window',
+  'Direct communication — no middlemen',
 ]
 const EMAIL = 'abdulmoid648@gmail.com'
 const GITHUB_URL = 'https://github.com/abdulmoid648'
@@ -445,7 +453,7 @@ const afterFirstPaint = fn => {
   const frame = requestAnimationFrame(() => { timeout = setTimeout(fn) })
   return () => { cancelAnimationFrame(frame); clearTimeout(timeout) }
 }
-const REVEAL_SELECTOR = '.section-heading, .project-card, .service-card, .about-grid > *, .process-grid, .contact-panel'
+const REVEAL_SELECTOR = '.section-heading, .project-card, .service-card, .about-grid > *, .process-grid, .terms-card, .contact-panel'
 // Fade-and-rise each block once as it scrolls into view. Skipped entirely with reduced motion.
 function useRevealOnScroll(rootRef) {
   useEffect(() => {
@@ -574,7 +582,7 @@ function App() {
           {skillGroups.map(([group, items]) => <div className="dossier-group" key={group}><h4>{group}</h4><ul>{items.map(([name, Icon]) => <li key={name}>{createElement(Icon, { size: 14, 'aria-hidden': true })}{name}</li>)}</ul></div>)}
         </div>
       </div></div></div></section>
-      <section className="section"><div className="container"><div className="kicker">HOW I WORK</div><h2>A clear path from <span>idea to launch.</span></h2><ol className="process-grid" ref={processRef}>{process.map(([title,body])=><li className="process-step" key={title}><h3>{title}</h3><p>{body}</p></li>)}</ol></div></section>
+      <section className="section"><div className="container"><div className="kicker">HOW I WORK</div><h2>A clear path from <span>idea to launch.</span></h2><div className="process-layout"><ol className="process-grid" ref={processRef}>{process.map(([title,body,deliverable])=><li className="process-step" key={title}><h3>{title}</h3><p>{body}</p><span className="process-deliverable">{deliverable}</span></li>)}</ol><aside className="terms-card" aria-labelledby="terms-title"><div className="terms-label" id="terms-title">Working terms</div><ul>{workingTerms.map(term => <li key={term}><span className="terms-check" aria-hidden="true"><Check size={14}/></span>{term}</li>)}</ul></aside></div></div></section>
       <section className="section contact-section" id="contact"><div className="container contact-panel"><div className="contact-intro"><div className="kicker">LET'S CONNECT</div><h2>Have a Project in Mind?<br/><span>Let's Build It.</span></h2><p>Tell me what you're working on. I reply within one working day and quote a fixed price per project.</p><div className="contact-links"><div className="contact-email"><a href={`mailto:${EMAIL}`}><Mail size={20}/><span><small>EMAIL</small>{EMAIL}</span></a><CopyEmailButton/></div><a href={LINKEDIN_URL} {...EXTERNAL}><ArrowUpRight size={20}/><span><small>CONNECT</small>LinkedIn</span><ArrowUpRight size={18}/></a><a href={GITHUB_URL} {...EXTERNAL}><Github size={20}/><span><small>SEE MY CODE</small>GitHub</span><ArrowUpRight size={18}/></a></div></div><div className="contact-form-col"><p className="contact-direct">Prefer email? <a href={`mailto:${EMAIL}`}>{EMAIL}</a> · <a href={GITHUB_URL} {...EXTERNAL}>GitHub</a> · <a href={LINKEDIN_URL} {...EXTERNAL}>LinkedIn</a></p><InquiryForm/></div></div></section>
       
     </main><footer><div className="container footer-inner"><span className="brand">AM<span>.</span></span><span>© {new Date().getFullYear()} Abdul Moied. Open to remote projects · Lahore, Pakistan (UTC+5)</span><a href="#home">Back to top ↑</a></div></footer>
