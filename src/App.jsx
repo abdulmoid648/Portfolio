@@ -416,6 +416,28 @@ function LiveProof() {
     <p className="live-proof-meta">Full-stack · Flutter · NestJS · PostgreSQL · Next.js</p>
   </aside>
 }
+// Eased scroll to an in-page section (ease-in-out, ~0.9s), stopping below the sticky header
+// via the section's scroll-margin-top. Jumps straight there with reduced motion.
+const easeInOutCubic = t => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2)
+function scrollToSection(event) {
+  const id = event.currentTarget.getAttribute('href').slice(1)
+  const target = document.getElementById(id)
+  if (!target) return
+  event.preventDefault()
+  history.replaceState(null, '', `#${id}`)
+  const margin = parseFloat(getComputedStyle(target).scrollMarginTop) || 0
+  const startY = window.scrollY
+  const endY = Math.min(target.getBoundingClientRect().top + startY - margin, document.documentElement.scrollHeight - window.innerHeight)
+  if (prefersReducedMotion()) { window.scrollTo({ top: endY, behavior: 'instant' }); return }
+  const duration = Math.min(1100, Math.max(600, Math.abs(endY - startY) * 0.45))
+  const start = performance.now()
+  const frame = now => {
+    const t = Math.min(1, (now - start) / duration)
+    window.scrollTo({ top: startY + (endY - startY) * easeInOutCubic(t), behavior: 'instant' })
+    if (t < 1) requestAnimationFrame(frame)
+  }
+  requestAnimationFrame(frame)
+}
 // Run layout-reading setup after the first frame has painted, so it never delays first paint.
 const afterFirstPaint = fn => {
   let timeout
@@ -540,7 +562,7 @@ function App() {
       <section className="hero section" id="home"><div className="container hero-grid"><div className="hero-copy"><div className="eyebrow"><i/> AVAILABLE FOR PROJECTS · REMOTE</div><h1>I build business apps, dashboards and <span className="accent-text">AI&#8209;powered tools</span> for growing businesses.</h1><p>Full-stack developer working across React, Next.js, NestJS and Flutter, from the first brief to a product people use every day.</p><div className="hero-actions"><a className="button" href="#projects">View My Work <ArrowRight size={18}/></a><a className="button button-outline" href="#contact">Let's Work Together <ArrowUpRight size={18}/></a></div><div className="hero-footnote">Lahore, Pakistan · UTC+5 · working remotely</div><ul className="hero-contact" aria-label="Contact links"><li><a href={`mailto:${EMAIL}`}><Mail size={14} aria-hidden="true"/>Email</a></li><li><a href={GITHUB_URL} {...EXTERNAL}><Github size={14} aria-hidden="true"/>GitHub</a></li><li><a href={LINKEDIN_URL} {...EXTERNAL}><FaLinkedin size={14} aria-hidden="true"/>LinkedIn</a></li></ul></div><LiveProof/></div></section>
       <section className="section section-alt" id="projects"><div className="container"><div className="section-heading"><div><div className="kicker">SELECTED WORK</div><h2>Proof is in the <span>projects.</span></h2></div><p>A selection of products and websites I've built or contributed to.</p></div><ProjectsSection/></div></section>
       <section className="section" id="services"><div className="container"><div className="section-heading"><div><div className="kicker">WHAT I DO</div><h2>Solutions built around <span>your business.</span></h2></div><p>Ordered by the work I can already show you.</p></div><div className="service-grid">{services.map(([title,body,proof])=><article className="service-card" key={title}><div className="service-icon"><Code2 size={24}/></div><h3>{title}</h3><p>{body}</p><p className="service-proof">{proof}</p></article>)}</div></div></section>
-      <section className="section section-alt" id="about"><div className="container about-grid"><div><div className="kicker">ABOUT ME</div><h2>One developer.<br/><span>The whole picture.</span></h2><p>I'm Abdul Moied, a Full-Stack Developer who enjoys turning complicated requirements into clear, reliable applications. I work across frontend, backend, and mobile development, with a particular interest in real-time systems.</p><p>I'm currently the sole developer on Dispatch, a company-owned freight platform connecting truck drivers and fleet owners, built with Flutter, NestJS and PostgreSQL. I've also shipped production frontend work for client websites. I like working closely with founders and small teams, understanding the problem, and seeing the solution through to delivery.</p><a className="text-link" href="mailto:abdulmoid648@gmail.com">Tell me about your project <ArrowRight size={18}/></a></div><div className="expertise"><div className="expertise-heading">TECHNOLOGIES & EXPERTISE <span>◈</span></div><div className="skills-grid">{skills.map(([name,Icon])=><div className="skill" key={name}>{createElement(Icon, { size: 22 })}<span>{name}</span></div>)}</div><div className="education">✓ &nbsp; BS Computer Science · Riphah International University · expected 2027</div></div></div></section>
+      <section className="section section-alt" id="about"><div className="container about-grid"><div><div className="kicker">ABOUT ME</div><h2>One developer.<br/><span>The whole picture.</span></h2><p>I'm Abdul Moied, a Full-Stack Developer who enjoys turning complicated requirements into clear, reliable applications. I work across frontend, backend, and mobile development, with a particular interest in real-time systems.</p><p>I'm currently the sole developer on Dispatch, a company-owned freight platform connecting truck drivers and fleet owners, built with Flutter, NestJS and PostgreSQL. I've also shipped production frontend work for client websites. I like working closely with founders and small teams, understanding the problem, and seeing the solution through to delivery.</p><a className="text-link" href="#contact" onClick={scrollToSection}>Tell me about your project <ArrowRight size={18}/></a></div><div className="expertise"><div className="expertise-heading">TECHNOLOGIES & EXPERTISE <span>◈</span></div><div className="skills-grid">{skills.map(([name,Icon])=><div className="skill" key={name}>{createElement(Icon, { size: 22 })}<span>{name}</span></div>)}</div><div className="education">✓ &nbsp; BS Computer Science · Riphah International University · expected 2027</div></div></div></section>
       <section className="section"><div className="container"><div className="kicker">HOW I WORK</div><h2>A clear path from <span>idea to launch.</span></h2><ol className="process-grid" ref={processRef}>{process.map(([title,body])=><li className="process-step" key={title}><h3>{title}</h3><p>{body}</p></li>)}</ol></div></section>
       <section className="section contact-section" id="contact"><div className="container contact-panel"><div className="contact-intro"><div className="kicker">LET'S CONNECT</div><h2>Have a Project in Mind?<br/><span>Let's Build It.</span></h2><p>Tell me what you're working on. I reply within one working day and quote a fixed price per project.</p><div className="contact-links"><div className="contact-email"><a href={`mailto:${EMAIL}`}><Mail size={20}/><span><small>EMAIL</small>{EMAIL}</span></a><CopyEmailButton/></div><a href={LINKEDIN_URL} {...EXTERNAL}><ArrowUpRight size={20}/><span><small>CONNECT</small>LinkedIn</span><ArrowUpRight size={18}/></a><a href={GITHUB_URL} {...EXTERNAL}><Github size={20}/><span><small>SEE MY CODE</small>GitHub</span><ArrowUpRight size={18}/></a></div></div><div className="contact-form-col"><p className="contact-direct">Prefer email? <a href={`mailto:${EMAIL}`}>{EMAIL}</a> · <a href={GITHUB_URL} {...EXTERNAL}>GitHub</a> · <a href={LINKEDIN_URL} {...EXTERNAL}>LinkedIn</a></p><InquiryForm/></div></div></section>
       
