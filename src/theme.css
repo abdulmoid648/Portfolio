@@ -1,21 +1,21 @@
 .site{--bg:#090909;--alt:#101010;--card:#171717;--raised:#222;--text:#f6f6f6;--muted:#aaa;--subtle:#858585;--border:#303030;--strong:#fff;--inverse:#080808;--header:#090909f0;min-height:100vh;background:var(--bg);color:var(--text);transition:background .25s,color .25s}
 .site[data-theme=light]{--bg:#fff;--alt:#f7f7f7;--card:#fafafa;--raised:#f0f0f0;--text:#111;--muted:#505050;--subtle:#696969;--border:#d9d9d9;--strong:#111;--inverse:#fff;--header:#fffffff0}
-.site h1 span,.site h2 span,.site .brand span,.site .kicker,.site .eyebrow,.site .text-link,.site .project-bottom>a,.site .project-meta,.site .service-number svg,.site .contact-links svg,.site .detail-card h4,.site .process-step>span{color:var(--strong)}
+.site h1 span,.site h2 span,.site .brand span,.site .kicker,.site .eyebrow,.site .text-link,.site .project-bottom>a,.site .project-meta,.site .contact-links svg,.site .detail-card h4,.site .process-step>span{color:var(--strong)}
 .site .site-header{background:var(--header);border-color:var(--border)}
-.site .nav-links a,.site .hero-copy>p,.site .section-heading p,.site .project-details p,.site .service-card p,.site .about-grid p,.site .process-step p,.site .contact-panel p,.site .detail-card p,.site .inquiry-form>p,.site .project-note,.site footer,.site .detail-card small{color:var(--muted)}
+.site .nav-links a,.site .hero-copy>p,.site .section-heading p,.site .project-details p,.site .about-grid p,.site .process-step p,.site .contact-panel p,.site .detail-card p,.site .inquiry-form>p,.site .project-note,.site footer,.site .detail-card small{color:var(--muted)}
 .site .nav-links a:hover,.site footer a:hover,.site .text-link:hover{color:var(--text)}
 .site .hero,.site .section-alt{background:var(--alt)}
 .site .hero{background:var(--bg)}
 .site .hero-footnote,.site .contact-links a,.site footer,.site .detail-card small{border-color:var(--border)}
-.site .hero-footnote,.site .project-meta span:last-child,.site .service-number,.site .contact-links small{color:var(--subtle)}
+.site .hero-footnote,.site .project-meta span:last-child,.site .contact-links small{color:var(--subtle)}
 .site .button{background:var(--strong);border-color:var(--strong);color:var(--inverse)}
 .site .button:hover{background:var(--text);filter:brightness(.85)}
 .site .button-outline{background:transparent;color:var(--text);border-color:var(--border)}
 .site .button-outline:hover{background:var(--raised);filter:none}
-.site .project-card,.site .service-card,.site .detail-card,.site .inquiry-form,.site .contact-panel{background:var(--card);border-color:var(--border)}
-.site .project-card:hover,.site .service-card:hover,.site .training-links a:hover{border-color:var(--subtle)}
-.site .service-icon,.site .tags span,.site .training-links a{background:var(--raised);border-color:var(--border);color:var(--text)}
-.site .service-icon,.site .text-link{border-color:var(--strong)}
+.site .project-card,.site .detail-card,.site .inquiry-form,.site .contact-panel{background:var(--card);border-color:var(--border)}
+.site .project-card:hover,.site .training-links a:hover{border-color:var(--subtle)}
+.site .tags span,.site .training-links a{background:var(--raised);border-color:var(--border);color:var(--text)}
+.site .text-link{border-color:var(--strong)}
 .site .contact-panel{background:var(--card)}
 .site .contact-links a:first-child{border-color:var(--border)}
 .site .inquiry-form label{color:var(--text)}
@@ -83,7 +83,6 @@
 .site .hero-copy h1{font-size:clamp(38px,4.6vw,60px);letter-spacing:-.055em}
 @media(max-width:700px){.site .hero-copy h1{font-size:clamp(34px,9vw,50px)}}
 /* Plain section titles: service cards and process steps no longer carry numbers */
-.service-card .service-icon{margin-top:0}
 ol.process-grid{list-style:none;padding:0;margin-bottom:0}
 .process-step h3{margin-top:8px}
 /* Accent: one token per theme, used ONLY for primary buttons outside the header, the headline highlight,
@@ -162,7 +161,7 @@ ol.process-grid{list-style:none;padding:0;margin-bottom:0}
 @media(prefers-reduced-motion:reduce){
   html,:root{scroll-behavior:auto}
   .site *,.site *::before,.site *::after{animation:none!important;transition:none!important}
-  .site .button:hover,.site .theme-toggle:hover,.site .service-card:hover,.site .project-card:hover,.site .project-card:focus-within{transform:none}
+  .site .button:hover,.site .theme-toggle:hover,.site .project-card:hover,.site .project-card:focus-within{transform:none}
 }
 /* Hero (revised): accent highlight, step pills, nodes that light up with their step */
 .site .hero-copy h1 .accent-text{color:var(--accent)}
@@ -192,8 +191,6 @@ ol.process-grid{list-style:none;padding:0;margin-bottom:0}
 @media not ((hover:hover) and (pointer:fine)){.site .project-card:hover,.site .project-card:focus-within{transform:none;box-shadow:none}}
 @media(prefers-reduced-motion:reduce){.project-panel,.details-toggle svg{transition:none}}
 /* Services: proof line under each card */
-.service-card{display:flex;flex-direction:column}
-.site .service-card .service-proof{margin:auto 0 0;padding-top:14px;border-top:1px solid var(--border);color:var(--text);font-size:12px;font-weight:700}
 /* How I work (revised): one vertical timeline at every width; accent fill follows scroll (--progress set in JS) */
 .site ol.process-grid{position:relative;display:grid;grid-template-columns:1fr;gap:0;max-width:720px;margin-top:42px;padding-left:38px}
 .site ol.process-grid::before,.site ol.process-grid::after{content:'';position:absolute;left:8px;top:8px;bottom:8px;width:2px;border-radius:2px}
@@ -337,7 +334,6 @@ ol.process-grid{list-style:none;padding:0;margin-bottom:0}
 .live-proof-meta{margin:0;color:var(--subtle);font-size:12px;letter-spacing:.04em}
 @media(max-width:1000px){.live-proof{margin-left:0}}
 @media(max-width:480px){.live-proof{padding:18px;gap:14px}.live-proof-list a{grid-template-columns:112px minmax(0,1fr);gap:12px;padding:8px}.live-proof-text strong{font-size:15px}}
-
 /* About: two-page "open book / dossier" card */
 .dossier-wrap{perspective:1400px}
 .dossier{position:relative;display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--border);border-radius:16px;background:var(--card);box-shadow:0 18px 40px #0000002e;transition:transform .5s cubic-bezier(.2,.7,.2,1),box-shadow .5s}
@@ -373,7 +369,6 @@ ol.process-grid{list-style:none;padding:0;margin-bottom:0}
 .site[data-theme=light] .dossier-photo{border-color:var(--border)}
 .dossier-photo img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 35%}
 .dossier-photo::after{content:'';position:absolute;inset:auto 0 0;height:45%;pointer-events:none;background:linear-gradient(transparent,rgba(0,0,0,.15))}
-
 /* How I work: timeline (left) + working terms card (right) */
 .process-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.9fr);gap:56px;align-items:center;margin-top:42px}
 .site .process-layout ol.process-grid{margin-top:0;max-width:none}
@@ -394,7 +389,6 @@ ol.process-grid{list-style:none;padding:0;margin-bottom:0}
   .terms-card ul{flex:1;display:flex;flex-direction:column}
   .terms-card li{flex:1;padding:12px 0}
 }
-
 /* Header: one clear CTA ("Let's Talk"), quieter icon buttons */
 .site .header-cta{padding:8px 14px;gap:8px;font-size:13px}
 .site:not([data-theme=light]) .header-cta{background:#f5f5f5;border-color:#f5f5f5;color:#0a0a0a}
