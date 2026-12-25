@@ -510,39 +510,72 @@ function useProcessProgress(listRef) {
     return () => { cancel(); cancelAnimationFrame(frame); window.removeEventListener('scroll', schedule); window.removeEventListener('resize', schedule) }
   }, [listRef])
 }
-// Opening monogram: first visit per tab session only, never with reduced motion.
+// Opening sequence: system blueprint → "AM." monogram → shutters open on the hero.
+// Once per browser session, never with reduced motion; click, Esc, wheel or touch skips to the end.
 const loadMotionFeatures = () => import('./motionFeatures.js').then(mod => mod.default)
-const INTRO_EASE = [0.4, 0, 0.2, 1]
-const INTRO_HOLD_END = 700 // 0.4s fade/scale in + 0.3s hold
-const INTRO_LATEST_EXIT = 1000 // exit (0.5s) must finish by 1.5s even if the page is still loading
-const shouldShowIntro = () => {
+const SHUTTER_EASE = [0.76, 0, 0.24, 1]
+const INTRO_KEY = 'introPlayed'
+const INTRO_TIMELINE = { mono: 500, open: 1100, hero: 1600, gone: 1700, settled: 2200 }
+const INTRO_NODES = [['UI', 12], ['API', 37], ['DB', 63], ['MOBILE', 88]]
+const shouldPlayIntro = () => {
   if (typeof window === 'undefined' || prefersReducedMotion()) return false
-  try { return sessionStorage.getItem('introShown') !== '1' } catch { return false }
+  try { return sessionStorage.getItem(INTRO_KEY) !== '1' } catch { return false }
 }
+// Phases: build → mono → open → hero → done. 'skipped' jumps straight to the finished page.
 function useIntro() {
-  const [visible, setVisible] = useState(shouldShowIntro)
+  // Decided once on mount: the timers below must not restart or cancel as the phase advances.
+  const [playing] = useState(shouldPlayIntro)
+  const [phase, setPhase] = useState(playing ? 'build' : 'done')
   useEffect(() => {
-    if (!visible) return
-    try { sessionStorage.setItem('introShown', '1') } catch { /* Shows again next visit; harmless. */ }
-    const start = performance.now()
-    const finish = () => setVisible(false)
-    let holdTimer
-    const exitAfterHold = () => { holdTimer = setTimeout(finish, Math.max(0, INTRO_HOLD_END - (performance.now() - start))) }
-    if (document.readyState === 'complete') exitAfterHold()
-    else window.addEventListener('load', exitAfterHold, { once: true })
-    const capTimer = setTimeout(finish, INTRO_LATEST_EXIT)
-    return () => { clearTimeout(holdTimer); clearTimeout(capTimer); window.removeEventListener('load', exitAfterHold) }
-  }, [visible])
-  return visible
+    if (!playing) return
+    try { sessionStorage.setItem(INTRO_KEY, '1') } catch { /* Plays again next visit; harmless. */ }
+    const timers = [
+      setTimeout(() => setPhase('mono'), INTRO_TIMELINE.mono),
+      setTimeout(() => setPhase('open'), INTRO_TIMELINE.open),
+      setTimeout(() => setPhase('hero'), INTRO_TIMELINE.hero),
+      setTimeout(() => setPhase(p => p === 'skipped' ? p : 'settling'), INTRO_TIMELINE.gone),
+      setTimeout(() => setPhase(p => p === 'skipped' ? p : 'done'), INTRO_TIMELINE.settled),
+    ]
+    const skip = event => {
+      if (event.type === 'keydown' && event.key !== 'Escape') return
+      timers.forEach(clearTimeout)
+      setPhase('skipped')
+      stop()
+    }
+    const events = ['pointerdown', 'wheel', 'touchmove', 'keydown']
+    const stop = () => events.forEach(type => window.removeEventListener(type, skip))
+    events.forEach(type => window.addEventListener(type, skip, { passive: true }))
+    return () => { timers.forEach(clearTimeout); stop() }
+  }, [playing])
+  return phase
 }
-// Fixed overlay that never takes pointer events or locks scrolling; slides up to reveal the page.
-function IntroOverlay({ visible }) {
-  return <LazyMotion features={loadMotionFeatures}><AnimatePresence>{visible && <Motion.div key="intro" className="intro-overlay" aria-hidden="true" initial={{ y: 0 }} exit={{ y: '-100%', transition: { duration: 0.5, ease: INTRO_EASE } }}>
-    <Motion.span className="intro-mark" initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.4, ease: INTRO_EASE }}>AM.</Motion.span>
+function IntroOverlay({ phase }) {
+  const visible = ['build', 'mono', 'open', 'hero'].includes(phase)
+  const converged = phase !== 'build'
+  const opening = phase === 'open' || phase === 'hero'
+  const shutter = { duration: 0.6, ease: SHUTTER_EASE }
+  if (phase === 'skipped') return null // Skip removes the overlay at once, with no exit fade.
+  return <LazyMotion features={loadMotionFeatures}><AnimatePresence>{visible && <Motion.div key="intro" className={opening ? 'intro is-opening' : 'intro'} aria-hidden="true" exit={{ opacity: 0, transition: { duration: 0.1 } }}>
+    <Motion.div className="intro-shutter is-top" animate={{ y: opening ? '-100%' : '0%' }} transition={shutter}/>
+    <Motion.div className="intro-shutter is-bottom" animate={{ y: opening ? '100%' : '0%' }} transition={shutter}/>
+    <Motion.div className="intro-grid" initial={{ opacity: 0 }} animate={opening ? { opacity: 0, y: -14 } : { opacity: 1, y: 0 }} transition={opening ? { opacity: { delay: 0.25, duration: 0.3 }, y: { duration: 0.55, ease: SHUTTER_EASE } } : { duration: 0.4 }}/>
+    <Motion.div className="intro-stage" animate={{ opacity: opening ? 0 : 1 }} transition={{ duration: 0.18 }}>
+      <div className="intro-rail">
+        <Motion.span className="intro-line" initial={{ scaleX: 0 }} animate={{ scaleX: converged ? 0 : 1 }} transition={converged ? { duration: 0.3, ease: SHUTTER_EASE } : { duration: 0.35, ease: [0.4, 0, 0.2, 1] }}/>
+        {INTRO_NODES.map(([label, at], i) => <Motion.span className="intro-node" key={label} style={{ x: '-50%', y: '-50%' }} initial={{ left: `${at}%`, opacity: 0, scale: 0.6 }} animate={converged ? { left: '50%', opacity: 0, scale: 0.7 } : { left: `${at}%`, opacity: 1, scale: 1 }} transition={converged ? { duration: 0.32, ease: SHUTTER_EASE } : { delay: 0.15 + i * 0.07, type: 'spring', stiffness: 520, damping: 26 }}>{label}</Motion.span>)}
+      </div>
+      <div className="intro-brand">
+        <Motion.span className="intro-mark" initial={{ opacity: 0, scale: 1.12, filter: 'blur(6px)' }} animate={converged ? { opacity: 1, scale: 1, filter: 'blur(0px)' } : { opacity: 0, scale: 1.12, filter: 'blur(6px)' }} transition={{ delay: converged ? 0.18 : 0, duration: 0.32, ease: [0.4, 0, 0.2, 1] }}>AM.</Motion.span>
+        <Motion.span className="intro-label" initial={{ opacity: 0, y: 6 }} animate={converged ? { opacity: 1, y: 0 } : { opacity: 0, y: 6 }} transition={{ delay: converged ? 0.32 : 0, duration: 0.28 }}>Abdul Moied · Full-Stack Developer</Motion.span>
+        <Motion.span className="intro-scan" initial={{ scaleX: 0 }} animate={{ scaleX: converged ? 1 : 0 }} transition={{ delay: converged ? 0.34 : 0, duration: 0.26, ease: [0.4, 0, 0.2, 1] }}/>
+      </div>
+    </Motion.div>
   </Motion.div>}</AnimatePresence></LazyMotion>
 }
 function App() {
-  const introVisible = useIntro()
+  const introPhase = useIntro()
+  // Hero + navbar wait hidden under the overlay, then stagger in as the shutters finish.
+  const introClass = ['build', 'mono', 'open'].includes(introPhase) ? ' intro-hold' : introPhase === 'hero' || introPhase === 'settling' ? ' intro-reveal' : ''
   const siteRef = useRef(null)
   const processRef = useRef(null)
   useRevealOnScroll(siteRef)
@@ -586,8 +619,8 @@ function App() {
     t.finished.catch(() => {}).finally(() => { switching.current = false })
   }
   const toggleTheme = () => switchTheme(theme === 'dark' ? 'light' : 'dark')
-  return <div className={introVisible ? "site intro-pending" : "site"} data-theme={theme} ref={siteRef}>
-    <IntroOverlay visible={introVisible}/>
+  return <div className={`site${introClass}`} data-theme={theme} ref={siteRef}>
+    <IntroOverlay phase={introPhase}/>
     <a className="skip-link" href="#main">Skip to content</a>
     <div className="horizon-glow" aria-hidden="true" ref={glowRef}/>
     <header className="site-header"><div className="container nav-inner"><a className="brand" href="#home" onClick={() => setMenuOpen(false)}>AM<span>.</span> <small>Abdul Moied</small></a><nav className={menuOpen ? 'nav-links open' : 'nav-links'} aria-label="Main navigation">{['Projects','About','Contact'].map(item => <a href={`#${item.toLowerCase()}`} key={item} onClick={() => setMenuOpen(false)}>{item}</a>)}</nav><div className="nav-actions"><button className="theme-toggle" type="button" onClick={toggleTheme} aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'} title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}>{theme === 'dark' ? <Moon size={18}/> : <Sun size={18}/>}</button><a className="button header-cta" href="#contact">Let's Talk <ArrowRight size={16} aria-hidden="true"/></a><button className="menu-button" type="button" aria-label={menuOpen ? 'Close menu' : 'Open menu'} aria-expanded={menuOpen} onClick={() => setMenuOpen(v => !v)}>{menuOpen ? <X/> : <Menu/>}</button></div></div></header>
