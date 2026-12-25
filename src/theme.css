@@ -405,3 +405,9 @@ ol.process-grid{list-style:none;padding:0;margin-bottom:0}
 .solve-proof strong{color:var(--text)}
 .site .solve-strip{margin:8px 0 0;padding:16px 18px;border:1px solid var(--border);border-radius:10px;color:var(--muted);font-size:14px;text-align:center}
 @media(max-width:767px){.solve-grid{grid-template-columns:1fr}.site .solve-strip{text-align:left}}
+
+/* Opening monogram overlay (first visit per session). Header stays visible underneath; main + footer fade in as it leaves. */
+.intro-overlay{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:#0a0a0a;pointer-events:none;will-change:transform}
+.intro-mark{font:800 clamp(56px,11vw,104px)/1 Manrope,sans-serif;letter-spacing:-.08em;color:#f5f5f5}
+.site main,.site footer{transition:opacity .4s ease}
+.site.intro-pending main,.site.intro-pending footer{opacity:0}

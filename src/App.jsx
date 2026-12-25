@@ -1,5 +1,6 @@
 import { createElement, useEffect, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
+import { AnimatePresence, LazyMotion, m as Motion } from 'framer-motion'
 import { ArrowRight, ArrowUpRight, Check, ChevronDown, ChevronLeft, ChevronRight, Copy, FileText, Github, Lock, Mail, Menu, MessagesSquare, Moon, Phone, QrCode, Truck, Sun, X } from 'lucide-react'
 import { FaLinkedin } from 'react-icons/fa'
 import { TbBrandReactNative } from 'react-icons/tb'
@@ -509,7 +510,39 @@ function useProcessProgress(listRef) {
     return () => { cancel(); cancelAnimationFrame(frame); window.removeEventListener('scroll', schedule); window.removeEventListener('resize', schedule) }
   }, [listRef])
 }
+// Opening monogram: first visit per tab session only, never with reduced motion.
+const loadMotionFeatures = () => import('./motionFeatures.js').then(mod => mod.default)
+const INTRO_EASE = [0.4, 0, 0.2, 1]
+const INTRO_HOLD_END = 700 // 0.4s fade/scale in + 0.3s hold
+const INTRO_LATEST_EXIT = 1000 // exit (0.5s) must finish by 1.5s even if the page is still loading
+const shouldShowIntro = () => {
+  if (typeof window === 'undefined' || prefersReducedMotion()) return false
+  try { return sessionStorage.getItem('introShown') !== '1' } catch { return false }
+}
+function useIntro() {
+  const [visible, setVisible] = useState(shouldShowIntro)
+  useEffect(() => {
+    if (!visible) return
+    try { sessionStorage.setItem('introShown', '1') } catch { /* Shows again next visit; harmless. */ }
+    const start = performance.now()
+    const finish = () => setVisible(false)
+    let holdTimer
+    const exitAfterHold = () => { holdTimer = setTimeout(finish, Math.max(0, INTRO_HOLD_END - (performance.now() - start))) }
+    if (document.readyState === 'complete') exitAfterHold()
+    else window.addEventListener('load', exitAfterHold, { once: true })
+    const capTimer = setTimeout(finish, INTRO_LATEST_EXIT)
+    return () => { clearTimeout(holdTimer); clearTimeout(capTimer); window.removeEventListener('load', exitAfterHold) }
+  }, [visible])
+  return visible
+}
+// Fixed overlay that never takes pointer events or locks scrolling; slides up to reveal the page.
+function IntroOverlay({ visible }) {
+  return <LazyMotion features={loadMotionFeatures}><AnimatePresence>{visible && <Motion.div key="intro" className="intro-overlay" aria-hidden="true" initial={{ y: 0 }} exit={{ y: '-100%', transition: { duration: 0.5, ease: INTRO_EASE } }}>
+    <Motion.span className="intro-mark" initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.4, ease: INTRO_EASE }}>AM.</Motion.span>
+  </Motion.div>}</AnimatePresence></LazyMotion>
+}
 function App() {
+  const introVisible = useIntro()
   const siteRef = useRef(null)
   const processRef = useRef(null)
   useRevealOnScroll(siteRef)
@@ -553,7 +586,8 @@ function App() {
     t.finished.catch(() => {}).finally(() => { switching.current = false })
   }
   const toggleTheme = () => switchTheme(theme === 'dark' ? 'light' : 'dark')
-  return <div className="site" data-theme={theme} ref={siteRef}>
+  return <div className={introVisible ? "site intro-pending" : "site"} data-theme={theme} ref={siteRef}>
+    <IntroOverlay visible={introVisible}/>
     <a className="skip-link" href="#main">Skip to content</a>
     <div className="horizon-glow" aria-hidden="true" ref={glowRef}/>
     <header className="site-header"><div className="container nav-inner"><a className="brand" href="#home" onClick={() => setMenuOpen(false)}>AM<span>.</span> <small>Abdul Moied</small></a><nav className={menuOpen ? 'nav-links open' : 'nav-links'} aria-label="Main navigation">{['Projects','About','Contact'].map(item => <a href={`#${item.toLowerCase()}`} key={item} onClick={() => setMenuOpen(false)}>{item}</a>)}</nav><div className="nav-actions"><button className="theme-toggle" type="button" onClick={toggleTheme} aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'} title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}>{theme === 'dark' ? <Moon size={18}/> : <Sun size={18}/>}</button><a className="button header-cta" href="#contact">Let's Talk <ArrowRight size={16} aria-hidden="true"/></a><button className="menu-button" type="button" aria-label={menuOpen ? 'Close menu' : 'Open menu'} aria-expanded={menuOpen} onClick={() => setMenuOpen(v => !v)}>{menuOpen ? <X/> : <Menu/>}</button></div></div></header>
