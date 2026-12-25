@@ -248,16 +248,7 @@ ol.process-grid{list-style:none;padding:0;margin-bottom:0}
 /* A bulleted "What I did" is too long for a third of a card: stack the panel sections full width. */
 .project-panel-inner.is-stacked{grid-template-columns:1fr}
 .project-panel-inner.is-stacked>div+div{border-top-style:dashed}
-/* Contact links: header icons, hero row, "Prefer email?" line */
-.nav-social{display:flex;gap:6px}
-.nav-social-menu{display:none}
-.nav-icon{width:36px;height:36px;display:grid;place-items:center;border:1px solid var(--border);border-radius:8px;background:var(--card);color:var(--muted);transition:color .2s,background .2s}
-.nav-icon:hover{color:var(--text);background:var(--raised)}
-@media(max-width:1023px){
-  .nav-social{display:none}
-  .nav-links.open .nav-social-menu{display:flex;gap:8px;padding:12px 13px 4px;border-top:1px solid var(--border);margin-top:6px}
-  .nav-links .nav-social-menu .nav-icon{padding:0;width:40px;height:40px}
-}
+/* Contact links: hero row, "Prefer email?" line */
 .hero-contact{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0;padding:0;list-style:none}
 .hero-contact a{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border:1px solid var(--border);border-radius:999px;color:var(--muted);font-size:12px;font-weight:700;transition:color .2s,border-color .2s}
 .hero-contact a:hover{color:var(--text);border-color:var(--strong)}
@@ -389,8 +380,8 @@ ol.process-grid{list-style:none;padding:0;margin-bottom:0}
 /* Header: one clear CTA ("Let's Talk"), quieter icon buttons */
 .site .header-cta{padding:8px 14px;gap:8px;font-size:13px}
 .site:not([data-theme=light]) .header-cta{background:#f5f5f5;border-color:#f5f5f5;color:#0a0a0a}
-.site .nav-icon,.site .theme-toggle{background:transparent;border-color:color-mix(in srgb,var(--border) 55%,transparent);color:var(--muted)}
-.site .nav-icon:hover,.site .theme-toggle:hover{background:var(--card);border-color:var(--border);color:var(--text)}
+.site .theme-toggle{background:transparent;border-color:color-mix(in srgb,var(--border) 55%,transparent);color:var(--muted)}
+.site .theme-toggle:hover{background:var(--card);border-color:var(--border);color:var(--text)}
 /* Below 1024px (phones and tablets): nav links and social icons live in the menu; brand, theme toggle, CTA and menu button stay in the bar */
 @media(max-width:1023px){
   .site .nav-links{display:none;position:absolute;top:100%;left:0;right:0;flex-direction:column;align-items:stretch;gap:0;padding:15px 18px;border-bottom:1px solid var(--border);background:var(--card)}
