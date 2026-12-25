@@ -436,3 +436,8 @@ ol.process-grid{list-style:none;padding:0;margin-bottom:0}
 .site.intro-reveal .hero-copy>:nth-child(4){transition-delay:calc(.18s * var(--intro-pace,1))}
 .site.intro-reveal .hero-copy>:nth-child(5){transition-delay:calc(.24s * var(--intro-pace,1))}
 .site.intro-reveal .live-proof{transition-delay:calc(.12s * var(--intro-pace,1))}
+
+/* About: primary CTA + subtle CV link */
+.about-links{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 26px}
+.about-resume{display:inline-flex;align-items:center;gap:6px;margin-top:15px;padding-bottom:6px;color:var(--muted);font-weight:700;font-size:15px;border-bottom:1px solid transparent;transition:color .2s,border-color .2s}
+.about-resume:hover{color:var(--text);border-color:var(--border)}
