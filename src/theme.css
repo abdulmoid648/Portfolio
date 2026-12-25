@@ -256,7 +256,7 @@ ol.process-grid{list-style:none;padding:0;margin-bottom:0}
 .nav-social-menu{display:none}
 .nav-icon{width:36px;height:36px;display:grid;place-items:center;border:1px solid var(--border);border-radius:8px;background:var(--card);color:var(--muted);transition:color .2s,background .2s}
 .nav-icon:hover{color:var(--text);background:var(--raised)}
-@media(max-width:480px){
+@media(max-width:1023px){
   .nav-social{display:none}
   .nav-links.open .nav-social-menu{display:flex;gap:8px;padding:12px 13px 4px;border-top:1px solid var(--border);margin-top:6px}
   .nav-links .nav-social-menu .nav-icon{padding:0;width:40px;height:40px}
@@ -394,3 +394,18 @@ ol.process-grid{list-style:none;padding:0;margin-bottom:0}
   .terms-card ul{flex:1;display:flex;flex-direction:column}
   .terms-card li{flex:1;padding:12px 0}
 }
+
+/* Header: one clear CTA ("Let's Talk"), quieter icon buttons */
+.site .header-cta{padding:8px 14px;gap:8px;font-size:13px}
+.site:not([data-theme=light]) .header-cta{background:#f5f5f5;border-color:#f5f5f5;color:#0a0a0a}
+.site .nav-icon,.site .theme-toggle{background:transparent;border-color:color-mix(in srgb,var(--border) 55%,transparent);color:var(--muted)}
+.site .nav-icon:hover,.site .theme-toggle:hover{background:var(--card);border-color:var(--border);color:var(--text)}
+/* Below 1024px (phones and tablets): nav links and social icons live in the menu; brand, theme toggle, CTA and menu button stay in the bar */
+@media(max-width:1023px){
+  .site .nav-links{display:none;position:absolute;top:100%;left:0;right:0;flex-direction:column;align-items:stretch;gap:0;padding:15px 18px;border-bottom:1px solid var(--border);background:var(--card)}
+  .site .nav-links.open{display:flex}
+  .site .nav-links a{padding:13px}
+  .site .menu-button{display:block}
+  .site .header-cta{display:inline-flex;width:auto;white-space:nowrap}
+}
+@media(max-width:767px){.site .header-cta{padding:7px 12px;font-size:12px;gap:6px}}
