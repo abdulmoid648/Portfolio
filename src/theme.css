@@ -368,3 +368,8 @@ ol.process-grid{list-style:none;padding:0;margin-bottom:0}
   .dossier-page{padding:22px}
   .dossier-stack{border-top:1px solid var(--border)}
 }
+/* About card: photo banner between the status line and the education divider */
+.dossier-photo{position:relative;margin:0;aspect-ratio:16/10;border:1px solid rgba(255,255,255,.08);border-radius:10px;overflow:hidden;background:var(--raised)}
+.site[data-theme=light] .dossier-photo{border-color:var(--border)}
+.dossier-photo img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 35%}
+.dossier-photo::after{content:'';position:absolute;inset:auto 0 0;height:45%;pointer-events:none;background:linear-gradient(transparent,rgba(0,0,0,.15))}

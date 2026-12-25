@@ -567,6 +567,7 @@ function App() {
         <div className="dossier-page dossier-id">
           <div><h3 className="dossier-name">Abdul Moied</h3><p className="dossier-sub">Full-Stack Developer · Lahore, PK · UTC+5</p></div>
           <p className="dossier-status"><i aria-hidden="true"/>Available for remote projects</p>
+          <figure className="dossier-photo"><img src="/images/abdul-look1.jpg" alt="Abdul Moied — Full-Stack Developer" width="1200" height="670" loading="lazy" decoding="async"/></figure>
           <p className="dossier-edu">BS Computer Science · Riphah International University · expected 2027</p>
         </div>
         <div className="dossier-page dossier-stack">
