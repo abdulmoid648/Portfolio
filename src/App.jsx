@@ -414,8 +414,6 @@ function LiveProof() {
         <span className="live-proof-text"><strong>{item.name}</strong><small>{item.host} <ArrowUpRight size={13} aria-hidden="true"/></small></span>
       </a></li>)}
     </ul>
-    <p className="live-proof-building">Currently building: <strong>Dispatch</strong> — Company product · UI private</p>
-    <p className="live-proof-meta">Full-stack · Flutter · NestJS · PostgreSQL · Next.js</p>
   </aside>
 }
 // Eased scroll to an in-page section (ease-in-out, ~0.9s), stopping below the sticky header

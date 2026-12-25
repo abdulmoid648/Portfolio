@@ -329,9 +329,6 @@ ol.process-grid{list-style:none;padding:0;margin-bottom:0}
 .live-proof-list img{display:block;width:100%;height:auto;aspect-ratio:16/10;object-fit:cover;object-position:top;border:1px solid var(--border);border-radius:8px}
 .live-proof-text strong{display:block;margin-bottom:5px;color:var(--text);font-size:16px}
 .live-proof-text small{display:inline-flex;align-items:center;gap:4px;color:var(--muted);font-size:13px;font-weight:700}
-.live-proof-building{margin:0;padding-top:16px;border-top:1px solid var(--border);color:var(--muted);font-size:13px;line-height:1.6}
-.live-proof-building strong{color:var(--text)}
-.live-proof-meta{margin:0;color:var(--subtle);font-size:12px;letter-spacing:.04em}
 @media(max-width:1000px){.live-proof{margin-left:0}}
 @media(max-width:480px){.live-proof{padding:18px;gap:14px}.live-proof-list a{grid-template-columns:112px minmax(0,1fr);gap:12px;padding:8px}.live-proof-text strong{font-size:15px}}
 /* About: two-page "open book / dossier" card */
