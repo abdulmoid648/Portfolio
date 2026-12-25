@@ -429,10 +429,10 @@ ol.process-grid{list-style:none;padding:0;margin-bottom:0}
 /* Hero + navbar: hidden under the overlay, then a short upward stagger */
 .site.intro-hold .site-header{opacity:0}
 .site.intro-hold .hero-copy>*,.site.intro-hold .live-proof{opacity:0;transform:translateY(16px)}
-.site.intro-reveal .site-header{transition:opacity .4s ease}
-.site.intro-reveal .hero-copy>*,.site.intro-reveal .live-proof{transition:opacity .38s ease-out,transform .38s cubic-bezier(.22,1,.36,1)}
-.site.intro-reveal .hero-copy>:nth-child(2){transition-delay:.06s}
-.site.intro-reveal .hero-copy>:nth-child(3){transition-delay:.12s}
-.site.intro-reveal .hero-copy>:nth-child(4){transition-delay:.18s}
-.site.intro-reveal .hero-copy>:nth-child(5){transition-delay:.24s}
-.site.intro-reveal .live-proof{transition-delay:.12s}
+.site.intro-reveal .site-header{transition:opacity calc(.4s * var(--intro-pace,1)) ease}
+.site.intro-reveal .hero-copy>*,.site.intro-reveal .live-proof{transition:opacity calc(.38s * var(--intro-pace,1)) ease-out,transform calc(.38s * var(--intro-pace,1)) cubic-bezier(.22,1,.36,1)}
+.site.intro-reveal .hero-copy>:nth-child(2){transition-delay:calc(.06s * var(--intro-pace,1))}
+.site.intro-reveal .hero-copy>:nth-child(3){transition-delay:calc(.12s * var(--intro-pace,1))}
+.site.intro-reveal .hero-copy>:nth-child(4){transition-delay:calc(.18s * var(--intro-pace,1))}
+.site.intro-reveal .hero-copy>:nth-child(5){transition-delay:calc(.24s * var(--intro-pace,1))}
+.site.intro-reveal .live-proof{transition-delay:calc(.12s * var(--intro-pace,1))}

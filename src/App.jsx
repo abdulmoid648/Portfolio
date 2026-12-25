@@ -514,7 +514,11 @@ function useProcessProgress(listRef) {
 // Plays on every page load (never with reduced motion); click, Esc, wheel or touch skips to the end.
 const loadMotionFeatures = () => import('./motionFeatures.js').then(mod => mod.default)
 const SHUTTER_EASE = [0.76, 0, 0.24, 1]
-const INTRO_TIMELINE = { mono: 500, open: 1100, hero: 1600, gone: 1700, settled: 2200 }
+// INTRO_SPEED controls the whole intro's pace: 1 = original (~2.1s), 1.5 = 50% slower (~3.2s), 1.7 ≈ 3.6s, 0.8 = faster.
+// Every timer, framer-motion transition and the hero's CSS stagger below scale with it.
+const INTRO_SPEED = 1.7
+const pace = seconds => seconds * INTRO_SPEED
+const INTRO_TIMELINE = Object.fromEntries(Object.entries({ mono: 500, open: 1100, hero: 1600, gone: 1700, settled: 2200 }).map(([k, ms]) => [k, pace(ms)]))
 const INTRO_NODES = [['UI', 12], ['API', 37], ['DB', 63], ['MOBILE', 88]]
 const shouldPlayIntro = () => typeof window !== 'undefined' && !prefersReducedMotion()
 // Phases: build → mono → open → hero → done. 'skipped' jumps straight to the finished page.
@@ -548,21 +552,21 @@ function IntroOverlay({ phase }) {
   const visible = ['build', 'mono', 'open', 'hero'].includes(phase)
   const converged = phase !== 'build'
   const opening = phase === 'open' || phase === 'hero'
-  const shutter = { duration: 0.6, ease: SHUTTER_EASE }
+  const shutter = { duration: pace(0.6), ease: SHUTTER_EASE }
   if (phase === 'skipped') return null // Skip removes the overlay at once, with no exit fade.
-  return <LazyMotion features={loadMotionFeatures}><AnimatePresence>{visible && <Motion.div key="intro" className={opening ? 'intro is-opening' : 'intro'} aria-hidden="true" exit={{ opacity: 0, transition: { duration: 0.1 } }}>
+  return <LazyMotion features={loadMotionFeatures}><AnimatePresence>{visible && <Motion.div key="intro" className={opening ? 'intro is-opening' : 'intro'} aria-hidden="true" exit={{ opacity: 0, transition: { duration: pace(0.1) } }}>
     <Motion.div className="intro-shutter is-top" animate={{ y: opening ? '-100%' : '0%' }} transition={shutter}/>
     <Motion.div className="intro-shutter is-bottom" animate={{ y: opening ? '100%' : '0%' }} transition={shutter}/>
-    <Motion.div className="intro-grid" initial={{ opacity: 0 }} animate={opening ? { opacity: 0, y: -14 } : { opacity: 1, y: 0 }} transition={opening ? { opacity: { delay: 0.25, duration: 0.3 }, y: { duration: 0.55, ease: SHUTTER_EASE } } : { duration: 0.4 }}/>
-    <Motion.div className="intro-stage" animate={{ opacity: opening ? 0 : 1 }} transition={{ duration: 0.18 }}>
+    <Motion.div className="intro-grid" initial={{ opacity: 0 }} animate={opening ? { opacity: 0, y: -14 } : { opacity: 1, y: 0 }} transition={opening ? { opacity: { delay: pace(0.25), duration: pace(0.3) }, y: { duration: pace(0.55), ease: SHUTTER_EASE } } : { duration: pace(0.4) }}/>
+    <Motion.div className="intro-stage" animate={{ opacity: opening ? 0 : 1 }} transition={{ duration: pace(0.18) }}>
       <div className="intro-rail">
-        <Motion.span className="intro-line" initial={{ scaleX: 0 }} animate={{ scaleX: converged ? 0 : 1 }} transition={converged ? { duration: 0.3, ease: SHUTTER_EASE } : { duration: 0.35, ease: [0.4, 0, 0.2, 1] }}/>
-        {INTRO_NODES.map(([label, at], i) => <Motion.span className="intro-node" key={label} style={{ x: '-50%', y: '-50%' }} initial={{ left: `${at}%`, opacity: 0, scale: 0.6 }} animate={converged ? { left: '50%', opacity: 0, scale: 0.7 } : { left: `${at}%`, opacity: 1, scale: 1 }} transition={converged ? { duration: 0.32, ease: SHUTTER_EASE } : { delay: 0.15 + i * 0.07, type: 'spring', stiffness: 520, damping: 26 }}>{label}</Motion.span>)}
+        <Motion.span className="intro-line" initial={{ scaleX: 0 }} animate={{ scaleX: converged ? 0 : 1 }} transition={converged ? { duration: pace(0.3), ease: SHUTTER_EASE } : { duration: pace(0.35), ease: [0.4, 0, 0.2, 1] }}/>
+        {INTRO_NODES.map(([label, at], i) => <Motion.span className="intro-node" key={label} style={{ x: '-50%', y: '-50%' }} initial={{ left: `${at}%`, opacity: 0, scale: 0.6 }} animate={converged ? { left: '50%', opacity: 0, scale: 0.7 } : { left: `${at}%`, opacity: 1, scale: 1 }} transition={converged ? { duration: pace(0.32), ease: SHUTTER_EASE } : { delay: pace(0.15 + i * 0.07), type: 'spring', duration: pace(0.45), bounce: 0.3 }}>{label}</Motion.span>)}
       </div>
       <div className="intro-brand">
-        <Motion.span className="intro-mark" initial={{ opacity: 0, scale: 1.12, filter: 'blur(6px)' }} animate={converged ? { opacity: 1, scale: 1, filter: 'blur(0px)' } : { opacity: 0, scale: 1.12, filter: 'blur(6px)' }} transition={{ delay: converged ? 0.18 : 0, duration: 0.32, ease: [0.4, 0, 0.2, 1] }}>AM.</Motion.span>
-        <Motion.span className="intro-label" initial={{ opacity: 0, y: 6 }} animate={converged ? { opacity: 1, y: 0 } : { opacity: 0, y: 6 }} transition={{ delay: converged ? 0.32 : 0, duration: 0.28 }}>Abdul Moied · Full-Stack Developer</Motion.span>
-        <Motion.span className="intro-scan" initial={{ scaleX: 0 }} animate={{ scaleX: converged ? 1 : 0 }} transition={{ delay: converged ? 0.34 : 0, duration: 0.26, ease: [0.4, 0, 0.2, 1] }}/>
+        <Motion.span className="intro-mark" initial={{ opacity: 0, scale: 1.12, filter: 'blur(6px)' }} animate={converged ? { opacity: 1, scale: 1, filter: 'blur(0px)' } : { opacity: 0, scale: 1.12, filter: 'blur(6px)' }} transition={{ delay: converged ? pace(0.18) : 0, duration: pace(0.32), ease: [0.4, 0, 0.2, 1] }}>AM.</Motion.span>
+        <Motion.span className="intro-label" initial={{ opacity: 0, y: 6 }} animate={converged ? { opacity: 1, y: 0 } : { opacity: 0, y: 6 }} transition={{ delay: converged ? pace(0.32) : 0, duration: pace(0.28) }}>Abdul Moied · Full-Stack Developer</Motion.span>
+        <Motion.span className="intro-scan" initial={{ scaleX: 0 }} animate={{ scaleX: converged ? 1 : 0 }} transition={{ delay: converged ? pace(0.34) : 0, duration: pace(0.26), ease: [0.4, 0, 0.2, 1] }}/>
       </div>
     </Motion.div>
   </Motion.div>}</AnimatePresence></LazyMotion>
@@ -614,7 +618,7 @@ function App() {
     t.finished.catch(() => {}).finally(() => { switching.current = false })
   }
   const toggleTheme = () => switchTheme(theme === 'dark' ? 'light' : 'dark')
-  return <div className={`site${introClass}`} data-theme={theme} ref={siteRef}>
+  return <div className={`site${introClass}`} style={{ '--intro-pace': INTRO_SPEED }} data-theme={theme} ref={siteRef}>
     <IntroOverlay phase={introPhase}/>
     <a className="skip-link" href="#main">Skip to content</a>
     <div className="horizon-glow" aria-hidden="true" ref={glowRef}/>
