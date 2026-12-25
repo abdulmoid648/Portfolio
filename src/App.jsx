@@ -1,7 +1,8 @@
 import { createElement, useEffect, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
-import { ArrowRight, ArrowUpRight, Check, ChevronDown, Code2, Copy, Github, Mail, Menu, Moon, Sun, X } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, Check, ChevronDown, ChevronLeft, ChevronRight, Code2, Copy, Github, Lock, Mail, Menu, Moon, Sun, X } from 'lucide-react'
 import { FaLinkedin } from 'react-icons/fa'
+import { TbBrandReactNative } from 'react-icons/tb'
 import { SiJavascript, SiTypescript, SiExpress, SiReact, SiNextdotjs, SiNodedotjs, SiNestjs, SiMongodb, SiPostgresql, SiFlutter, SiPython } from 'react-icons/si'
 // Screenshots are 1200×833 WebP (re-encoded from 1440×1000 PNGs); the frame crops them to 16:9.
 import mayfordScreenshot from './assets/mayford-about-desktop.webp'
@@ -15,21 +16,54 @@ import qrDashboard from './assets/projects/qrmadeasy/qrmadeasy-dashboard.webp'
 import qrDetail from './assets/projects/qrmadeasy/qrmadeasy-qr-detail.webp'
 import qrCreate from './assets/projects/qrmadeasy/qrmadeasy-create-premium.webp'
 import qrReport from './assets/projects/qrmadeasy/qrmadeasy-pdf-report.webp'
+// Social Media App: screenshots from the local build, cropped to the app screen (no status bar or browser bar),
+// with the dummy email addresses painted out.
+import socialSidebar from './assets/projects/social/social-sidebar.webp'
+import socialNewPost from './assets/projects/social/social-new-post.webp'
+import socialNotifications from './assets/projects/social/social-notifications.webp'
+import socialDiscover from './assets/projects/social/social-discover.webp'
+import socialComments from './assets/projects/social/social-comments.webp'
+import socialProfile from './assets/projects/social/social-profile.webp'
 
 // Project media. Drop files into src/assets and import them here. A card with no image simply shows no media.
-// TODO(media): Dispatch screenshots (phone + web dashboard), once RedFox Dispatch gives permission. Add them to `shots` below.
+// Dispatch is a private, company-owned product: its screenshots are withheld (see mediaNote).
 const dispatchScreenshot = null
-const socialScreenshot = null // TODO(media): add a Social Media App screenshot
 const codeJudgeScreenshot = null // TODO(code-judge): add a screenshot
 
-// group: which sub-section the card sits in. tags: which filter chips match it (web, mobile, backend, ai).
+// group: which sub-section the card sits in (see PROJECT_GROUPS).
 // Live/GitHub buttons render only when the URL is non-empty.
 // `did` may be a list of bullets. draft: true keeps a card off the page until its details are filled in.
-// shots: up to two images shown full width with a lightbox (phone first, then web); shotsCaption goes under them.
+// shots: images shown across the card with a lightbox; shotsVisible limits how many show in the card (the lightbox has all).
+// mediaNote: a short line shown instead of screenshots (e.g. withheld under NDA).
 // gallery: optional screenshots shown in the details panel; { todo } entries are visible placeholder slots.
 const projectData = [
   {
-    group: 'professional', tags: ['backend', 'web'],
+    group: 'building',
+    kind: 'dispatch', title: 'Dispatch: Freight Operations Platform', label: 'Company product · Private / NDA', tag: 'Solo autonomous build',
+    description: 'A Flutter app for Android and web, backed by a NestJS API and PostgreSQL, that connects truck drivers and fleet owners for day-to-day freight operations.',
+    stack: ['Flutter', 'NestJS', 'PostgreSQL', 'Render', 'Neon'],
+    screenshot: dispatchScreenshot, liveUrl: '', githubUrl: '',
+    // e.g. shots: [{ src: dispatchPhone, width: 780, height: 1688, alt: 'Dispatch driver app on Android' }, { src: dispatchWeb, width: 1200, height: 750, alt: 'Dispatch fleet-owner dashboard on the web' }]
+    mediaNote: 'UI screenshots withheld; live walkthrough on request.',
+    shots: [], shotsCaption: 'Driver app + fleet-owner dashboard, live tracking',
+    goal: 'Replace phone calls and paperwork between drivers and fleet owners with one app for loads, tracking and documents.',
+    did: 'As the sole developer at RedFox Dispatch, built driver and fleet-owner accounts, load posting and bidding, live tracking with shareable links, document uploads, and an AI dispatch assistant, using a Flutter app (Android and web) and a NestJS API.',
+    outcome: 'Running on Android and web, with the backend on Render and the database on Neon PostgreSQL. Also includes an industry social feed, recruitment listings, factoring submissions, compliance tracking, corridor messaging and dashboards.',
+  },
+  {
+    group: 'production',
+    kind: 'mayford', title: 'Mayford Engineering', label: 'Professional · Verdant Soft (client site)',
+    description: 'Responsive About and Case Studies sections, plus Training pages and their content for an industrial consulting website.',
+    stack: ['Responsive UI', 'Content', 'Frontend'],
+    screenshot: mayfordScreenshot, screenshotAlt: 'Mayford Engineering Consulting About page', screenshotLabel: 'Actual website screenshot',
+    liveUrl: 'https://www.mayfordeng.com/about', githubUrl: '',
+    goal: 'An industrial consultancy needed structured pages that make its work and training easier to explore.',
+    did: 'Built responsive About and Case Studies sections, and the Training section with its content, learning formats, calendar, and individual program pages.',
+    outcome: 'Live on mayfordeng.com.',
+    outcomeLink: ['Training overview', 'https://www.mayfordeng.com/training'],
+  },
+  {
+    group: 'production',
     kind: 'qrmadeeasy', title: 'QRMadeEasy', label: 'Professional · Verdant Soft',
     description: 'QR code generator with dynamic codes, scan analytics and Free/Basic/Premium plans.',
     stack: ['NestJS', 'Prisma', 'PostgreSQL', 'REST API'],
@@ -53,33 +87,8 @@ const projectData = [
     ],
   },
   {
-    group: 'professional', tags: ['mobile', 'backend', 'ai'],
-    kind: 'dispatch', title: 'Dispatch: Freight Operations Platform', label: 'Professional · RedFox Dispatch', tag: 'Solo autonomous build',
-    description: 'A Flutter app for Android and web, backed by a NestJS API and PostgreSQL, that connects truck drivers and fleet owners for day-to-day freight operations.',
-    stack: ['Flutter', 'NestJS', 'PostgreSQL', 'Render', 'Neon'],
-    screenshot: dispatchScreenshot, liveUrl: '', githubUrl: '',
-    // e.g. shots: [{ src: dispatchPhone, width: 780, height: 1688, alt: 'Dispatch driver app on Android' }, { src: dispatchWeb, width: 1200, height: 750, alt: 'Dispatch fleet-owner dashboard on the web' }]
-    shots: [], shotsCaption: 'Driver app + fleet-owner dashboard, live tracking',
-    goal: 'Replace phone calls and paperwork between drivers and fleet owners with one app for loads, tracking and documents.',
-    did: 'As the sole developer at RedFox Dispatch, built driver and fleet-owner accounts, load posting and bidding, live tracking with shareable links, document uploads, and an AI dispatch assistant, using a Flutter app (Android and web) and a NestJS API.',
-    outcome: 'Running on Android and web, with the backend on Render and the database on Neon PostgreSQL. Also includes an industry social feed, recruitment listings, factoring submissions, compliance tracking, corridor messaging and dashboards.',
-  },
-  {
-    group: 'professional', tags: ['web'],
-    kind: 'mayford', title: 'Mayford Engineering', label: 'Professional · Verdant Soft (client site)',
-    description: 'Responsive About and Case Studies sections, plus Training pages and their content for an industrial consulting website.',
-    stack: ['Responsive UI', 'Content', 'Frontend'],
-    screenshot: mayfordScreenshot, screenshotAlt: 'Mayford Engineering Consulting About page', screenshotLabel: 'Actual website screenshot',
-    liveUrl: 'https://www.mayfordeng.com/about', githubUrl: '',
-    goal: 'An industrial consultancy needed structured pages that make its work and training easier to explore.',
-    did: 'Built responsive About and Case Studies sections, and the Training section with its content, learning formats, calendar, and individual program pages.',
-    outcome: 'Live on mayfordeng.com.',
-    outcomeLink: ['Training overview', 'https://www.mayfordeng.com/training'],
-  },
-  // TODO(hexa-wording): confirm whether Hexa AI was an internship assessment or production pages, then update the copy below.
-  {
-    group: 'professional', tags: ['web'],
-    kind: 'hexa', title: 'Hexa AI', label: 'Professional · Verdant Soft',
+    group: 'internship',
+    kind: 'hexa', title: 'Hexa AI', label: 'Internship assessment · Verdant Soft',
     description: 'A frontend assignment completed during my internship on my own GitHub account, with product, careers, privacy, and contact pages.',
     stack: ['Next.js', 'TypeScript', 'React'],
     screenshot: hexaScreenshot, screenshotAlt: 'Hexa AI frontend assessment homepage', screenshotLabel: 'Actual assessment screenshot',
@@ -89,17 +98,26 @@ const projectData = [
     outcome: "Internship assessment build. The live link is my demo, not the company's product.",
   },
   {
-    group: 'personal', tags: ['mobile', 'backend'],
-    kind: 'social', title: 'Social Media App', label: 'Personal project',
-    description: 'A social app with real-time messaging, media uploads and JWT authentication.',
-    stack: ['React Native', 'NestJS', 'MongoDB', 'WebSockets'],
-    screenshot: socialScreenshot, liveUrl: '', githubUrl: '',
+    group: 'personal',
+    kind: 'social', title: 'Social Media App', label: 'Personal practice · React Native',
+    description: 'A React Native social app built to practice real-time UI, media uploads, and JWT auth flows. Backend runs locally; UI screenshots shown above.',
+    stack: ['React Native', 'Node.js', 'MongoDB', 'WebSockets', 'JWT'],
+    liveUrl: '', githubUrl: '',
+    shotsVisible: 4,
+    shots: [
+      { src: socialSidebar, width: 340, height: 588, alt: 'Social Media App side menu open over the home feed', caption: 'Sidebar menu' },
+      { src: socialNewPost, width: 340, height: 588, alt: 'Social Media App new post screen with camera, photo and video options', caption: 'New post' },
+      { src: socialNotifications, width: 340, height: 588, alt: 'Social Media App notifications with unread likes, comments and follows', caption: 'Notifications' },
+      { src: socialDiscover, width: 340, height: 588, alt: 'Social Media App discover people list with follow buttons', caption: 'Discover people' },
+      { src: socialComments, width: 340, height: 489, alt: 'Social Media App comments sheet on a post', caption: 'Comments' },
+      { src: socialProfile, width: 340, height: 588, alt: 'Social Media App profile with post, follower and following counts', caption: 'Profile' },
+    ],
     goal: 'Build a complete social app to practise real-time systems end to end.',
-    did: 'Built the full stack: real-time messaging, media uploads and JWT authentication, deployed to production.',
-    outcome: 'Backend deployed; the app is a personal project and not launched.',
+    did: 'Built the full stack: real-time messaging, media uploads and JWT authentication.',
+    outcome: 'Working local prototype with 6 core screens (feed, post creation, notifications, comments, discover, profile). Backend not publicly deployed.',
   },
   {
-    group: 'personal', tags: ['backend', 'web'],
+    group: 'personal',
     draft: true, // TODO(code-judge): fill in the fields below, then remove this line to show the card.
     kind: 'codejudge', title: 'Online Code Judge (Violet Nexus)', label: 'University project',
     description: 'TODO(code-judge): add a one-line description.',
@@ -121,7 +139,7 @@ const services = [
 const skills = [
   ['JavaScript', SiJavascript], ['TypeScript', SiTypescript], ['React', SiReact], ['Next.js', SiNextdotjs],
   ['Node.js', SiNodedotjs], ['Express.js', SiExpress], ['NestJS', SiNestjs], ['MongoDB', SiMongodb],
-  ['PostgreSQL / SQL', SiPostgresql], ['Flutter', SiFlutter], ['Python (basic)', SiPython],
+  ['PostgreSQL / SQL', SiPostgresql], ['Flutter', SiFlutter], ['React Native', TbBrandReactNative], ['Python (basic)', SiPython],
 ]
 const process = [
   ['Discovery', 'Understand your goals, users, and requirements.'],
@@ -262,38 +280,52 @@ function ProjectPreview({ project: { kind, title, screenshot, screenshotSize = [
     <img src={screenshot} alt={screenshotAlt ?? `${title} screenshot`} width={screenshotSize[0]} height={screenshotSize[1]} loading="lazy" decoding="async"/>
   </BrowserFrame>
 }
-// One or two screenshots across the card (phone first, then web), each opening in a lightbox.
-// The lightbox is a native <dialog>: Esc closes it and focus returns to the image button.
-function ProjectShots({ title, shots, caption }) {
+// Screenshots across the card: one image full width, a phone + web pair, or a row of phone screens.
+// Only the first `visible` show in the card; any of them opens a lightbox that steps through all of them
+// (arrow buttons or ←/→ keys). The lightbox is a native <dialog>: Esc closes it and focus returns to the thumbnail.
+function ProjectShots({ title, shots, visible = shots.length, caption }) {
   const dialogRef = useRef(null)
   const [active, setActive] = useState(null)
   const show = index => { setActive(index); dialogRef.current?.showModal() }
   const close = () => dialogRef.current?.close()
+  const step = delta => setActive(i => (i + delta + shots.length) % shots.length)
+  const onKey = e => { if (e.key === 'ArrowRight') step(1); if (e.key === 'ArrowLeft') step(-1) }
   const current = active === null ? null : shots[active]
-  return <figure className={`project-shots${shots.length > 1 ? ' is-pair' : ''}`}>
+  const thumbs = shots.slice(0, visible)
+  const phones = thumbs.every(shot => shot.height > shot.width)
+  const layout = phones && thumbs.length > 2 ? ' is-phones' : thumbs.length > 1 ? ' is-pair' : ''
+  return <figure className={`project-shots${layout}`} style={layout === ' is-phones' ? { '--cols': thumbs.length } : undefined}>
     <div className="shots-row">
-      {shots.map((shot, i) => <button type="button" key={shot.src} className={`shot${shot.height > shot.width ? ' is-phone' : ''}`} onClick={() => show(i)} aria-label={`${shot.alt}: view larger`}>
+      {thumbs.map((shot, i) => <button type="button" key={shot.src} className={`shot${shot.height > shot.width ? ' is-phone' : ''}`} onClick={() => show(i)} aria-label={`${shot.alt}: view larger (${i + 1} of ${shots.length})`}>
         <img src={shot.src} alt={shot.alt} width={shot.width} height={shot.height} loading="lazy" decoding="async"/>
       </button>)}
     </div>
     {caption && <figcaption>{caption}</figcaption>}
-    <dialog className="lightbox" ref={dialogRef} aria-label={`${title} screenshot`} onClose={() => setActive(null)} onClick={e => { if (e.target === e.currentTarget) close() }}>
-      {current && <img src={current.src} alt={current.alt} width={current.width} height={current.height}/>}
-      <button type="button" className="lightbox-close" onClick={close} aria-label="Close screenshot"><X size={20}/></button>
+    <dialog className="lightbox" ref={dialogRef} aria-label={`${title} screenshots`} onClose={() => setActive(null)} onKeyDown={onKey} onClick={e => { if (e.target === e.currentTarget) close() }}>
+      {current && <>
+        <img className={current.height > current.width ? 'is-phone' : undefined} src={current.src} alt={current.alt} width={current.width} height={current.height}/>
+        {shots.length > 1 && <div className="lightbox-bar">
+          <button type="button" className="lightbox-nav" onClick={() => step(-1)} aria-label="Previous screenshot"><ChevronLeft size={20}/></button>
+          <span aria-live="polite">{current.caption ? `${current.caption} · ` : ''}{active + 1} / {shots.length}</span>
+          <button type="button" className="lightbox-nav" onClick={() => step(1)} aria-label="Next screenshot"><ChevronRight size={20}/></button>
+        </div>}
+      </>}
+      <button type="button" className="lightbox-close" onClick={close} aria-label="Close screenshots"><X size={20}/></button>
     </dialog>
   </figure>
 }
-function ProjectCard({ project: p, index, total, featured, filteredOut }) {
+function ProjectCard({ project: p, index, total, featured, wide }) {
   const [open, setOpen] = useState(false)
   const panelId = `project-${p.kind}-details`
-  const media = p.shots?.length ? <ProjectShots title={p.title} shots={p.shots} caption={p.shotsCaption}/> : p.screenshot ? <ProjectPreview project={p}/> : null
-  return <article className={`project-card${featured ? ' featured' : ''}${media ? '' : ' no-media'}${filteredOut ? ' is-filtered-out' : ''}`}>
+  const media = p.shots?.length ? <ProjectShots title={p.title} shots={p.shots} visible={p.shotsVisible} caption={p.shotsCaption}/> : p.screenshot ? <ProjectPreview project={p}/> : null
+  return <article className={`project-card${featured ? ' featured' : ''}${wide ? ' wide' : ''}${media ? '' : ' no-media'}`}>
     {media}
     <div className="project-details">
-      <div className="project-meta"><span className="project-label">{p.label}</span><span>{counter(index, total)}</span></div>
+      <div className="project-meta"><span className="project-label">{p.label}</span>{total > 1 && <span>{counter(index, total)}</span>}</div>
       <h3>{p.title}</h3>
       {p.tag && <span className="project-tag">{p.tag}</span>}
       <CopyText text={p.description}/>
+      {p.mediaNote && <p className="media-note"><Lock size={14} aria-hidden="true"/>{p.mediaNote}</p>}
       <div className="project-bottom">
         <div className="tags">{p.stack.map(s => <span key={s} className={isTodo(s) ? 'todo-chip' : undefined}>{s}</span>)}</div>
         <div className="project-links">
@@ -327,32 +359,26 @@ function ProjectGallery({ title, items }) {
     </ul>
   </div>
 }
-const PROJECT_FILTERS = [['all', 'All'], ['web', 'Web'], ['mobile', 'Mobile'], ['backend', 'Backend'], ['ai', 'AI']]
-const PROJECT_GROUPS = [['professional', 'Professional work'], ['personal', 'Personal & university projects']]
-// Filter chips + two sub-sections. Cards are numbered within their own sub-section;
-// a sub-section with no matching cards hides its heading too.
+const PROJECT_GROUPS = [
+  ['building', 'Currently building', "What I'm working on right now."],
+  ['production', 'Production / client work', 'Shipped work on live domains.'],
+  ['internship', 'Internship assessment', 'Training build from my internship.'],
+  ['personal', 'Personal & university', 'Side projects and coursework.'],
+]
+// Four stacked sub-sections. Cards are numbered within a sub-section when it has more than one.
+// A sub-section with a single card spans the full width (side-by-side split when it has one screenshot).
 function ProjectsSection() {
-  const [filter, setFilter] = useState('all')
-  const [filtered, setFiltered] = useState(false) // enables the fade-in only after the first filter click
-  const matches = p => filter === 'all' || p.tags.includes(filter)
-  const shown = projects.filter(matches).length
-  const choose = key => { setFilter(key); setFiltered(true) }
-  return <>
-    <div className="project-filters" role="group" aria-label="Filter projects by type">
-      {PROJECT_FILTERS.map(([key, label]) => <button key={key} type="button" className="filter-chip" aria-pressed={filter === key} onClick={() => choose(key)}>{label}</button>)}
-    </div>
-    <p className="visually-hidden" aria-live="polite">{filtered ? `Showing ${shown} of ${projects.length} projects` : ''}</p>
-    {PROJECT_GROUPS.map(([group, heading]) => {
-      const items = projects.filter(p => p.group === group)
-      const visible = items.filter(matches).length
-      return <div className="project-group" key={group} hidden={!visible}>
-        <h3 className="project-group-title">{heading}</h3>
-        <div className="project-grid" data-filtered={filtered || undefined}>
-          {items.map((p, i) => <ProjectCard key={p.kind} project={p} index={i} total={items.length} featured={group === 'professional' && i === 0} filteredOut={!matches(p)}/>)}
-        </div>
+  return PROJECT_GROUPS.map(([group, heading, intro]) => {
+    const items = projects.filter(p => p.group === group)
+    if (!items.length) return null
+    const solo = items.length === 1
+    return <div className="project-group" key={group}>
+      <div className="project-group-head"><h3 className="project-group-title">{heading}</h3><p className="project-group-intro">{intro}</p></div>
+      <div className="project-grid">
+        {items.map((p, i) => <ProjectCard key={p.kind} project={p} index={i} total={items.length} wide={solo} featured={solo && Boolean(p.screenshot) && !p.shots?.length}/>)}
       </div>
-    })}
-  </>
+    </div>
+  })
 }
 const HERO_PHASES = [
   { step: 'Request', label: 'Request received', agent: 'Listening' },
@@ -515,7 +541,7 @@ function App() {
       <section className="hero section" id="home"><div className="container hero-grid"><div className="hero-copy"><div className="eyebrow"><i/> AVAILABLE FOR PROJECTS · REMOTE</div><h1>I build business apps, dashboards and <span className="accent-text">AI&#8209;powered tools</span> for growing businesses.</h1><p>Full-stack developer working across React, Next.js, NestJS and Flutter, from the first brief to a product people use every day.</p><div className="hero-actions"><a className="button" href="#projects">View My Work <ArrowRight size={18}/></a><a className="button button-outline" href="#contact">Let's Work Together <ArrowUpRight size={18}/></a></div><div className="hero-footnote">Lahore, Pakistan · UTC+5 · working remotely</div><ul className="hero-contact" aria-label="Contact links"><li><a href={`mailto:${EMAIL}`}><Mail size={14} aria-hidden="true"/>Email</a></li><li><a href={GITHUB_URL} {...EXTERNAL}><Github size={14} aria-hidden="true"/>GitHub</a></li><li><a href={LINKEDIN_URL} {...EXTERNAL}><FaLinkedin size={14} aria-hidden="true"/>LinkedIn</a></li></ul></div><HeroVisual/></div></section>
       <section className="section section-alt" id="projects"><div className="container"><div className="section-heading"><div><div className="kicker">SELECTED WORK</div><h2>Proof is in the <span>projects.</span></h2></div><p>A selection of products and websites I've built or contributed to.</p></div><ProjectsSection/></div></section>
       <section className="section" id="services"><div className="container"><div className="section-heading"><div><div className="kicker">WHAT I DO</div><h2>Solutions built around <span>your business.</span></h2></div><p>Ordered by the work I can already show you.</p></div><div className="service-grid">{services.map(([title,body,proof])=><article className="service-card" key={title}><div className="service-icon"><Code2 size={24}/></div><h3>{title}</h3><p>{body}</p><p className="service-proof">{proof}</p></article>)}</div></div></section>
-      <section className="section section-alt" id="about"><div className="container about-grid"><div><div className="kicker">ABOUT ME</div><h2>One developer.<br/><span>The whole picture.</span></h2><p>I'm Abdul Moied, a Full-Stack Developer who enjoys turning complicated requirements into clear, reliable applications. I work across frontend, backend, and mobile development, with a particular interest in real-time systems.</p><p>I'm currently building Dispatch on my own, a freight platform connecting truck drivers and fleet owners, with Flutter, NestJS and PostgreSQL. I've also shipped production frontend work for client websites. I like working closely with founders and small teams, understanding the problem, and seeing the solution through to delivery.</p><a className="text-link" href="mailto:abdulmoid648@gmail.com">Tell me about your project <ArrowRight size={18}/></a></div><div className="expertise"><div className="expertise-heading">TECHNOLOGIES & EXPERTISE <span>◈</span></div><div className="skills-grid">{skills.map(([name,Icon])=><div className="skill" key={name}>{createElement(Icon, { size: 22 })}<span>{name}</span></div>)}</div><div className="education">✓ &nbsp; BS Computer Science · Riphah International University · expected 2027</div></div></div></section>
+      <section className="section section-alt" id="about"><div className="container about-grid"><div><div className="kicker">ABOUT ME</div><h2>One developer.<br/><span>The whole picture.</span></h2><p>I'm Abdul Moied, a Full-Stack Developer who enjoys turning complicated requirements into clear, reliable applications. I work across frontend, backend, and mobile development, with a particular interest in real-time systems.</p><p>I'm currently the sole developer on Dispatch, a company-owned freight platform connecting truck drivers and fleet owners, built with Flutter, NestJS and PostgreSQL. I've also shipped production frontend work for client websites. I like working closely with founders and small teams, understanding the problem, and seeing the solution through to delivery.</p><a className="text-link" href="mailto:abdulmoid648@gmail.com">Tell me about your project <ArrowRight size={18}/></a></div><div className="expertise"><div className="expertise-heading">TECHNOLOGIES & EXPERTISE <span>◈</span></div><div className="skills-grid">{skills.map(([name,Icon])=><div className="skill" key={name}>{createElement(Icon, { size: 22 })}<span>{name}</span></div>)}</div><div className="education">✓ &nbsp; BS Computer Science · Riphah International University · expected 2027</div></div></div></section>
       <section className="section"><div className="container"><div className="kicker">HOW I WORK</div><h2>A clear path from <span>idea to launch.</span></h2><ol className="process-grid" ref={processRef}>{process.map(([title,body])=><li className="process-step" key={title}><h3>{title}</h3><p>{body}</p></li>)}</ol></div></section>
       <section className="section contact-section" id="contact"><div className="container contact-panel"><div className="contact-intro"><div className="kicker">LET'S CONNECT</div><h2>Have a Project in Mind?<br/><span>Let's Build It.</span></h2><p>Tell me what you're working on. I reply within one working day and quote a fixed price per project.</p><div className="contact-links"><div className="contact-email"><a href={`mailto:${EMAIL}`}><Mail size={20}/><span><small>EMAIL</small>{EMAIL}</span></a><CopyEmailButton/></div><a href={LINKEDIN_URL} {...EXTERNAL}><ArrowUpRight size={20}/><span><small>CONNECT</small>LinkedIn</span><ArrowUpRight size={18}/></a><a href={GITHUB_URL} {...EXTERNAL}><Github size={20}/><span><small>SEE MY CODE</small>GitHub</span><ArrowUpRight size={18}/></a></div></div><div className="contact-form-col"><p className="contact-direct">Prefer email? <a href={`mailto:${EMAIL}`}>{EMAIL}</a> · <a href={GITHUB_URL} {...EXTERNAL}>GitHub</a> · <a href={LINKEDIN_URL} {...EXTERNAL}>LinkedIn</a></p><InquiryForm/></div></div></section>
       
