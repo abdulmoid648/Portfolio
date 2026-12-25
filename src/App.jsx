@@ -514,11 +514,15 @@ function useProcessProgress(listRef) {
 // Plays on every page load (never with reduced motion); click, Esc, wheel or touch skips to the end.
 const loadMotionFeatures = () => import('./motionFeatures.js').then(mod => mod.default)
 const SHUTTER_EASE = [0.76, 0, 0.24, 1]
-// INTRO_SPEED controls the whole intro's pace: 1 = original (~2.1s), 1.5 = 50% slower (~3.2s), 1.7 ≈ 3.6s, 0.8 = faster.
+// INTRO_SPEED controls the whole intro's pace: 1 = original pace, higher = slower, lower = faster (total ≈ (1.6 + SHUTTER_SECONDS) × INTRO_SPEED seconds).
 // Every timer, framer-motion transition and the hero's CSS stagger below scale with it.
 const INTRO_SPEED = 1.7
 const pace = seconds => seconds * INTRO_SPEED
-const INTRO_TIMELINE = Object.fromEntries(Object.entries({ mono: 500, open: 1100, hero: 1600, gone: 1700, settled: 2200 }).map(([k, ms]) => [k, pace(ms)]))
+// SHUTTER_SECONDS controls only the shutter split (before INTRO_SPEED scales it): 0.6 = original, higher = slower.
+const SHUTTER_SECONDS = 1.1
+const INTRO_OPEN_AT = 1100
+const shutterMs = SHUTTER_SECONDS * 1000
+const INTRO_TIMELINE = Object.fromEntries(Object.entries({ mono: 500, open: INTRO_OPEN_AT, hero: INTRO_OPEN_AT + shutterMs * 0.8, gone: INTRO_OPEN_AT + shutterMs, settled: INTRO_OPEN_AT + shutterMs + 500 }).map(([k, ms]) => [k, pace(ms)]))
 const INTRO_NODES = [['UI', 12], ['API', 37], ['DB', 63], ['MOBILE', 88]]
 const shouldPlayIntro = () => typeof window !== 'undefined' && !prefersReducedMotion()
 // Phases: build → mono → open → hero → done. 'skipped' jumps straight to the finished page.
@@ -552,12 +556,12 @@ function IntroOverlay({ phase }) {
   const visible = ['build', 'mono', 'open', 'hero'].includes(phase)
   const converged = phase !== 'build'
   const opening = phase === 'open' || phase === 'hero'
-  const shutter = { duration: pace(0.6), ease: SHUTTER_EASE }
+  const shutter = { duration: pace(SHUTTER_SECONDS), ease: SHUTTER_EASE }
   if (phase === 'skipped') return null // Skip removes the overlay at once, with no exit fade.
   return <LazyMotion features={loadMotionFeatures}><AnimatePresence>{visible && <Motion.div key="intro" className={opening ? 'intro is-opening' : 'intro'} aria-hidden="true" exit={{ opacity: 0, transition: { duration: pace(0.1) } }}>
     <Motion.div className="intro-shutter is-top" animate={{ y: opening ? '-100%' : '0%' }} transition={shutter}/>
     <Motion.div className="intro-shutter is-bottom" animate={{ y: opening ? '100%' : '0%' }} transition={shutter}/>
-    <Motion.div className="intro-grid" initial={{ opacity: 0 }} animate={opening ? { opacity: 0, y: -14 } : { opacity: 1, y: 0 }} transition={opening ? { opacity: { delay: pace(0.25), duration: pace(0.3) }, y: { duration: pace(0.55), ease: SHUTTER_EASE } } : { duration: pace(0.4) }}/>
+    <Motion.div className="intro-grid" initial={{ opacity: 0 }} animate={opening ? { opacity: 0, y: -14 } : { opacity: 1, y: 0 }} transition={opening ? { opacity: { delay: pace(SHUTTER_SECONDS * 0.4), duration: pace(SHUTTER_SECONDS * 0.5) }, y: { duration: pace(SHUTTER_SECONDS), ease: SHUTTER_EASE } } : { duration: pace(0.4) }}/>
     <Motion.div className="intro-stage" animate={{ opacity: opening ? 0 : 1 }} transition={{ duration: pace(0.18) }}>
       <div className="intro-rail">
         <Motion.span className="intro-line" initial={{ scaleX: 0 }} animate={{ scaleX: converged ? 0 : 1 }} transition={converged ? { duration: pace(0.3), ease: SHUTTER_EASE } : { duration: pace(0.35), ease: [0.4, 0, 0.2, 1] }}/>
