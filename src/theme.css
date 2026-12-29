@@ -345,12 +345,33 @@ ol.process-grid{list-style:none;padding:0;margin-bottom:0}
   .dossier-wrap:hover .dossier{transform:rotateX(1.5deg) rotateY(-2.5deg);box-shadow:0 26px 50px #00000040}
 }
 @media(prefers-reduced-motion:reduce){.dossier{transition:none;transform:none}}
-/* Phones: one card, pages stacked */
+/* Phones: single-sided dark "profile sheet" pad — no spine; name → status → photo → numbered stack → education footer */
+.dossier-pad-head{display:none}
 @media(max-width:767px){
-  .dossier{grid-template-columns:1fr}
+  .dossier{display:flex;flex-direction:column;overflow:hidden}
   .dossier::before,.dossier::after{display:none}
-  .dossier-page{padding:22px}
-  .dossier-stack{border-top:1px solid var(--border)}
+  /* Top edge: binding clip + perforation + label */
+  .dossier-pad-head{position:relative;display:flex;align-items:center;padding:18px 20px 12px;border-bottom:2px dotted var(--border)}
+  .dossier-pad-head::before{content:'';position:absolute;top:0;left:50%;width:56px;height:6px;margin-left:-28px;border-radius:0 0 6px 6px;background:var(--border)}
+  .dossier-pad-head span{color:var(--subtle);font:700 10px/1 'DM Sans',sans-serif;letter-spacing:.24em}
+  /* Flatten the left page so its items can be ordered around the stack */
+  .dossier-id{display:contents}
+  .dossier-id>div,.site .about-grid .dossier-status,.dossier .dossier-photo{margin-left:20px;margin-right:20px}
+  .dossier-id>div{margin-top:20px}
+  .site .about-grid .dossier-status{margin-top:14px}
+  .dossier .dossier-photo{margin-top:18px}
+  /* Numbered spec rows */
+  .dossier-stack{order:1;gap:0;margin-top:22px;padding:6px 20px 0;border-top:2px dotted var(--border);counter-reset:pad-row}
+  .dossier-group{padding:14px 0}
+  .dossier-group+.dossier-group{padding-top:14px;border-top:1px dashed var(--border)}
+  .dossier-group h4{display:flex;align-items:baseline;gap:12px;margin:0 0 6px}
+  .dossier-group h4::before{counter-increment:pad-row;content:counter(pad-row,decimal-leading-zero);min-width:18px;color:var(--muted);font-variant-numeric:tabular-nums;letter-spacing:.06em}
+  .dossier-group ul{display:block;padding-left:30px;line-height:1.7}
+  .dossier-group li{display:inline;font-size:14px;overflow-wrap:anywhere}
+  .dossier-group li svg{display:none}
+  .dossier-group li:not(:last-child)::after{content:', '}
+  /* Ticket-total footer */
+  .site .about-grid .dossier-edu{order:2;margin:6px 20px 0;padding:14px 0 20px;border-top:1px dashed var(--border);color:var(--muted)}
 }
 /* About card: photo banner between the status line and the education divider */
 .dossier-photo{position:relative;margin:0;aspect-ratio:16/10;border:1px solid rgba(255,255,255,.08);border-radius:10px;overflow:hidden;background:var(--raised)}
